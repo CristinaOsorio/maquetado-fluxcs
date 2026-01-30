@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Administrator Dashboard</title>
+<link rel="stylesheet" href="styles.css" />
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">Automotive Quality Management System</div>
+  <div class="header-right">Administrator</div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <ul>
+    <li>Client Dashboard</li>
+    <li>Projects</li>
+    <li>Inspection Reports</li>
+    <li>Supervisor Dashboard</li>
+    <li>Define Units</li>
+    <li>Profile</li>
+    <li class="active">Administrator Dashboard</li>
+  </ul>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="page-header">
+  <h1>Administrator Dashboard</h1>
+  <p>System overview and operational control panel.</p>
+</div>
+
+<div class="content-container">
+
+<!-- CARD 1 KPI -->
+<div class="card">
+<div class="kpi-grid">
+
+<div class="kpi-card"><span>Total Clients</span><h2 id="clients">0</h2></div>
+<div class="kpi-card"><span>Active Projects</span><h2 id="projects">0</h2></div>
+<div class="kpi-card"><span>Total Inspections</span><h2 id="inspections">0</h2></div>
+<div class="kpi-card"><span>System Approval %</span><h2 id="approval">0%</h2></div>
+<div class="kpi-card"><span>Active Employees</span><h2 id="employees">0</h2></div>
+
+</div>
+</div>
+
+<!-- CARD 2 Recent Projects -->
+<div class="card">
+<h3>Recent Projects</h3>
+<table class="table">
+<thead>
+<tr>
+<th>Project</th>
+<th>Client</th>
+<th>Status</th>
+<th>Start</th>
+<th>End</th>
+<th>Supervisor</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="projectsTable"></tbody>
+</table>
+</div>
+
+<!-- CARD 3 User Summary -->
+<div class="card">
+<h3>User Management Summary</h3>
+<div class="kpi-grid">
+<div class="kpi-card">Administrators<br><strong id="admins">0</strong></div>
+<div class="kpi-card">Supervisors<br><strong id="supers">0</strong></div>
+<div class="kpi-card">Employees<br><strong id="emps">0</strong></div>
+<div class="kpi-card">Clients<br><strong id="clis">0</strong></div>
+</div>
+<button class="btn">Manage Users</button>
+</div>
+
+<!-- CARD 4 Activity -->
+<div class="card scrollable">
+<h3>System Activity Log</h3>
+<table class="table">
+<thead>
+<tr>
+<th>Date</th>
+<th>User</th>
+<th>Action</th>
+<th>Module</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="activityLog"></tbody>
+</table>
+</div>
+
+<!-- CARD 5 Quality Overview -->
+<div class="card">
+<h3>Quality Overview</h3>
+
+<div class="progress-row">
+Approved Units
+<div class="progress"><div id="approvedBar"></div></div>
+</div>
+
+<div class="progress-row">
+Rejected Units
+<div class="progress"><div id="rejectedBar"></div></div>
+</div>
+
+<div class="kpi-grid">
+<div class="kpi-card">Defect Rate<br><strong id="defect">0%</strong></div>
+<div class="kpi-card">Avg Inspection Time<br><strong id="avgTime">0h</strong></div>
+</div>
+
+</div>
+
+<!-- CARD 6 Actions -->
+<div class="card">
+<h3>Admin Actions</h3>
+<div class="btn-group">
+<button class="btn">Create Project</button>
+<button class="btn">Register User</button>
+<button class="btn">Define Units</button>
+<button class="btn">System Settings</button>
+</div>
+</div>
+
+</div>
+</main>
+
+<script>
+const data = {
+ clients:18,
+ projects:6,
+ inspections:1480,
+ approval:96,
+ employees:42,
+ admins:2,
+ supers:5,
+ emps:35,
+ clis:18,
+ approvedUnits:1280,
+ rejectedUnits:200,
+ defect:13.5,
+ avgTime:2.4,
+ recentProjects:[
+ {p:"Brake Assembly Audit",c:"Toyota",s:"Active",sd:"2026-01-10",ed:"2026-02-02",sup:"Carlos M"},
+ {p:"Engine QA",c:"Ford",s:"Completed",sd:"2025-12-05",ed:"2026-01-05",sup:"Laura P"},
+ {p:"Interior Trim",c:"BMW",s:"Active",sd:"2026-01-15",ed:"2026-02-12",sup:"Miguel R"}
+ ],
+ activity:[
+ ["2026-01-28","Admin","Created Project","Projects","Success"],
+ ["2026-01-27","Supervisor","Submitted Inspection","Reports","Success"],
+ ["2026-01-26","Employee","Logged Units","Inspection","Success"]
+ ]
+};
+
+function animate(id,val,suffix=""){
+ let i=0;
+ const el=document.getElementById(id);
+ const t=setInterval(()=>{
+ i++;
+ el.innerText=i+suffix;
+ if(i>=val) clearInterval(t);
+ },15);
+}
+
+animate("clients",data.clients);
+animate("projects",data.projects);
+animate("inspections",data.inspections);
+animate("approval",data.approval,"%");
+animate("employees",data.employees);
+
+admins.innerText=data.admins;
+supers.innerText=data.supers;
+emps.innerText=data.emps;
+clis.innerText=data.clis;
+
+approvedBar.style.width=(data.approvedUnits/(data.approvedUnits+data.rejectedUnits))*100+"%";
+rejectedBar.style.width=(data.rejectedUnits/(data.approvedUnits+data.rejectedUnits))*100+"%";
+
+defect.innerText=data.defect+"%";
+avgTime.innerText=data.avgTime+"h";
+
+projectsTable.innerHTML=data.recentProjects.map(p=>`
+<tr>
+<td>${p.p}</td>
+<td>${p.c}</td>
+<td>${p.s}</td>
+<td>${p.sd}</td>
+<td>${p.ed}</td>
+<td>${p.sup}</td>
+<td><button class="btn">View</button></td>
+</tr>`).join("");
+
+activityLog.innerHTML=data.activity.map(a=>`
+<tr>
+<td>${a[0]}</td>
+<td>${a[1]}</td>
+<td>${a[2]}</td>
+<td>${a[3]}</td>
+<td>${a[4]}</td>
+</tr>`).join("");
+
+</script>
+
+</body>
+</html>

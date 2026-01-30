@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspection Registration - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc2626;
+            margin-left: 4px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-input:disabled {
+            background-color: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-help {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        /* Radio Buttons - New Component */
+        .radio-group {
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #1e293b;
+        }
+
+        .radio-option label {
+            font-size: 14px;
+            color: #334155;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        /* Validation */
+        .form-error {
+            display: none;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .form-group.error .form-input,
+        .form-group.error .form-select,
+        .form-group.error .form-textarea {
+            border-color: #dc2626;
+        }
+
+        .form-group.error .form-error {
+            display: block;
+        }
+
+        /* Info Box */
+        .info-box {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .info-box svg {
+            width: 20px;
+            height: 20px;
+            color: #1e40af;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .info-box-text {
+            color: #1e3a8a;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Counter Badge - New Component */
+        .counter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 16px;
+        }
+
+        .counter-value {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .counter-badge.complete {
+            background-color: #d1fae5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background-color: #d1fae5;
+            border: 1px solid #6ee7b7;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            color: #065f46;
+            font-size: 14px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .success-message.show {
+            display: flex;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.pass {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.fail {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .severity-badge.low {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .severity-badge.medium {
+            background-color: #fed7aa;
+            color: #9a3412;
+        }
+
+        .severity-badge.high {
+            background-color: #fecaca;
+            color: #991b1b;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .inline-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 32px 24px;
+            color: #64748b;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions,
+            .inline-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Sarah Chen</div>
+                <div class="user-role">Inspector</div>
+            </div>
+            <div class="user-avatar">SC</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="create-project.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Create Project
+            </a>
+            <a href="assign-employees.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Assign Employees
+            </a>
+            <a href="define-units.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                Define Units
+            </a>
+            <a href="project-tracking.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                Project Tracking
+            </a>
+            <a href="#" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <path d="M9 14l2 2 4-4"/>
+                </svg>
+                Inspection Registration
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Inspection Registration</h1>
+            <p class="page-subtitle">Record inspection results for assigned work units</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <span id="successText">Inspection added successfully!</span>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4"/>
+                    <path d="M12 8h.01"/>
+                </svg>
+                <div class="info-box-text">
+                    Record each inspection carefully. All fields marked with asterisk (*) are required. Failed inspections must include defect type and severity.
+                </div>
+            </div>
+
+            <!-- CARD 1: Project & Unit Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Project & Unit Selection</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="project" class="form-label">
+                                Project
+                                <span class="required">*</span>
+                            </label>
+                            <select id="project" name="project" class="form-select" required>
+                                <option value="">Select a project</option>
+                                <option value="engine-block">Engine Block Quality Check - Ford Motor Company</option>
+                                <option value="transmission">Transmission Assembly Inspection - General Motors</option>
+                                <option value="brake-system">Brake System Validation - Toyota Manufacturing</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="workUnit" class="form-label">
+                                Work Unit
+                                <span class="required">*</span>
+                            </label>
+                            <select id="workUnit" name="workUnit" class="form-select" required disabled>
+                                <option value="">Select project first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inspector" class="form-label">
+                                Assigned Inspector
+                            </label>
+                            <input 
+                                type="text" 
+                                id="inspector" 
+                                name="inspector" 
+                                class="form-input" 
+                                value="Sarah Chen"
+                                disabled
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="targetUnits" class="form-label">
+                                Target Units
+                            </label>
+                            <input 
+                                type="text" 
+                                id="targetUnits" 
+                                name="targetUnits" 
+                                class="form-input" 
+                                value="-"
+                                disabled
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Counter -->
+                    <div id="counterContainer" style="display: none;">
+                        <div class="counter-badge" id="counterBadge">
+                            <span>Inspected:</span>
+                            <span class="counter-value"><span id="inspectedCount">0</span> / <span id="targetCount">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Inspection Entry Form -->
+            <div class="card" id="inspectionFormCard" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Entry Form</h2>
+                </div>
+                <div class="card-body">
+                    <form id="inspectionForm" novalidate>
+                        <!-- Part Serial Number -->
+                        <div class="form-group">
+                            <label for="serialNumber" class="form-label">
+                                Part Serial Number
+                                <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="serialNumber" 
+                                name="serialNumber" 
+                                class="form-input" 
+                                placeholder="Enter serial number (e.g., SN-2026-00123)"
+                                required
+                            >
+                            <div class="form-error">Serial number is required</div>
+                        </div>
+
+                        <!-- Inspection Result -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                Inspection Result
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="resultPass" name="result" value="pass" required>
+                                    <label for="resultPass">Pass</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="resultFail" name="result" value="fail" required>
+                                    <label for="resultFail">Fail</label>
+                                </div>
+                            </div>
+                            <div class="form-error">Please select an inspection result</div>
+                        </div>
+
+                        <!-- Defect Fields (shown only on Fail) -->
+                        <div id="defectFields" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="defectType" class="form-label">
+                                        Defect Type
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select id="defectType" name="defectType" class="form-select">
+                                        <option value="">Select defect type</option>
+                                        <option value="Dimensional">Dimensional Deviation</option>
+                                        <option value="Surface">Surface Defect</option>
+                                        <option value="Material">Material Flaw</option>
+                                        <option value="Assembly">Assembly Error</option>
+                                        <option value="Coating">Coating Issue</option>
+                                        <option value="Structural">Structural Defect</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <div class="form-error">Defect type is required for failed inspections</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="severity" class="form-label">
+                                        Severity
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select id="severity" name="severity" class="form-select">
+                                        <option value="">Select severity</option>
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
+                                    <div class="form-error">Severity is required for failed inspections</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comments -->
+                        <div class="form-group">
+                            <label for="comments" class="form-label">
+                                Comments
+                            </label>
+                            <textarea 
+                                id="comments" 
+                                name="comments" 
+                                class="form-textarea" 
+                                placeholder="Add any observations or notes about the inspection"
+                            ></textarea>
+                            <div class="form-help">Optional: Provide additional details about the inspection</div>
+                        </div>
+
+                        <!-- Inline Actions -->
+                        <div class="inline-actions">
+                            <button type="submit" class="btn btn-primary" id="addInspectionBtn">Add Inspection</button>
+                            <button type="button" class="btn btn-secondary" id="clearFormBtn">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- CARD 3: Inspection Summary Table -->
+            <div class="card" id="summaryTableCard" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Summary</h2>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <div id="tableContent">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Serial Number</th>
+                                    <th>Result</th>
+                                    <th>Defect Type</th>
+                                    <th>Severity</th>
+                                    <th>Date & Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspectionTableBody">
+                                <!-- Inspection rows will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyTable" class="empty-state">
+                        <div class="empty-state-text">No inspections recorded yet. Add your first inspection above.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Actions -->
+            <div id="finalActions" style="display: none;">
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="submitResultsBtn">Submit Results</button>
+                    <button type="button" class="btn btn-secondary" id="saveProgressBtn">Save Progress</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mock data
+        const workUnits = {
+            'engine-block': [
+                { id: 'WU-001', name: 'Block Assembly Line A', target: 100 },
+                { id: 'WU-002', name: 'Block Assembly Line B', target: 150 },
+                { id: 'WU-003', name: 'Cylinder Head Inspection', target: 80 }
+            ],
+            'transmission': [
+                { id: 'WU-004', name: 'Gearbox Assembly', target: 120 },
+                { id: 'WU-005', name: 'Clutch System Check', target: 90 }
+            ],
+            'brake-system': [
+                { id: 'WU-006', name: 'Brake Pad Quality', target: 200 },
+                { id: 'WU-007', name: 'Caliper Assembly', target: 110 }
+            ]
+        };
+
+        // State
+        let inspections = [];
+        let selectedTarget = 0;
+
+        // DOM Elements
+        const projectSelect = document.getElementById('project');
+        const workUnitSelect = document.getElementById('workUnit');
+        const targetUnitsInput = document.getElementById('targetUnits');
+        const counterContainer = document.getElementById('counterContainer');
+        const counterBadge = document.getElementById('counterBadge');
+        const inspectedCountEl = document.getElementById('inspectedCount');
+        const targetCountEl = document.getElementById('targetCount');
+        const inspectionFormCard = document.getElementById('inspectionFormCard');
+        const summaryTableCard = document.getElementById('summaryTableCard');
+        const finalActions = document.getElementById('finalActions');
+        const inspectionForm = document.getElementById('inspectionForm');
+        const serialNumberInput = document.getElementById('serialNumber');
+        const resultPassRadio = document.getElementById('resultPass');
+        const resultFailRadio = document.getElementById('resultFail');
+        const defectFields = document.getElementById('defectFields');
+        const defectTypeSelect = document.getElementById('defectType');
+        const severitySelect = document.getElementById('severity');
+        const commentsTextarea = document.getElementById('comments');
+        const addInspectionBtn = document.getElementById('addInspectionBtn');
+        const clearFormBtn = document.getElementById('clearFormBtn');
+        const inspectionTableBody = document.getElementById('inspectionTableBody');
+        const tableContent = document.getElementById('tableContent');
+        const emptyTable = document.getElementById('emptyTable');
+        const submitResultsBtn = document.getElementById('submitResultsBtn');
+        const saveProgressBtn = document.getElementById('saveProgressBtn');
+        const successMessage = document.getElementById('successMessage');
+        const successText = document.getElementById('successText');
+
+        // Project selection handler
+        projectSelect.addEventListener('change', function() {
+            const projectId = this.value;
+            
+            if (projectId && workUnits[projectId]) {
+                // Populate work units
+                workUnitSelect.innerHTML = '<option value="">Select a work unit</option>';
+                workUnits[projectId].forEach(unit => {
+                    const option = document.createElement('option');
+                    option.value = unit.id;
+                    option.textContent = unit.name;
+                    option.dataset.target = unit.target;
+                    workUnitSelect.appendChild(option);
+                });
+                workUnitSelect.disabled = false;
+            } else {
+                workUnitSelect.innerHTML = '<option value="">Select project first</option>';
+                workUnitSelect.disabled = true;
+                targetUnitsInput.value = '-';
+                hideInspectionForm();
+            }
+        });
+
+        // Work unit selection handler
+        workUnitSelect.addEventListener('change', function() {
+            if (this.value) {
+                const selectedOption = this.options[this.selectedIndex];
+                selectedTarget = parseInt(selectedOption.dataset.target);
+                targetUnitsInput.value = selectedTarget;
+                
+                // Reset inspections
+                inspections = [];
+                updateInspectionTable();
+                updateCounter();
+                
+                // Show form
+                showInspectionForm();
+            } else {
+                targetUnitsInput.value = '-';
+                hideInspectionForm();
+            }
+        });
+
+        // Result radio change handler
+        document.querySelectorAll('input[name="result"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'fail') {
+                    defectFields.style.display = 'block';
+                    defectTypeSelect.required = true;
+                    severitySelect.required = true;
+                } else {
+                    defectFields.style.display = 'none';
+                    defectTypeSelect.required = false;
+                    severitySelect.required = false;
+                    defectTypeSelect.value = '';
+                    severitySelect.value = '';
+                }
+            });
+        });
+
+        // Form submission
+        inspectionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear previous errors
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('error');
+            });
+
+            let isValid = true;
+
+            // Validate serial number
+            if (!serialNumberInput.value.trim()) {
+                serialNumberInput.closest('.form-group').classList.add('error');
+                isValid = false;
+            }
+
+            // Validate result
+            const result = document.querySelector('input[name="result"]:checked');
+            if (!result) {
+                document.querySelector('.radio-group').closest('.form-group').classList.add('error');
+                isValid = false;
+            }
+
+            // Validate defect fields if fail
+            if (result && result.value === 'fail') {
+                if (!defectTypeSelect.value) {
+                    defectTypeSelect.closest('.form-group').classList.add('error');
+                    isValid = false;
+                }
+                if (!severitySelect.value) {
+                    severitySelect.closest('.form-group').classList.add('error');
+                    isValid = false;
+                }
+            }
+
+            if (isValid) {
+                // Create inspection record
+                const inspection = {
+                    serialNumber: serialNumberInput.value.trim(),
+                    result: result.value,
+                    defectType: result.value === 'fail' ? defectTypeSelect.value : '-',
+                    severity: result.value === 'fail' ? severitySelect.value : '-',
+                    comments: commentsTextarea.value.trim(),
+                    timestamp: new Date().toLocaleString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric', 
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })
+                };
+
+                inspections.push(inspection);
+                updateInspectionTable();
+                updateCounter();
+                clearForm();
+                showSuccess('Inspection added successfully!');
+
+                // Check if target reached
+                if (inspections.length >= selectedTarget) {
+                    addInspectionBtn.disabled = true;
+                    counterBadge.classList.add('complete');
+                    showSuccess('Target reached! You can now submit your results.');
+                }
+            }
+        });
+
+        // Clear form
+        clearFormBtn.addEventListener('click', clearForm);
+
+        function clearForm() {
+            inspectionForm.reset();
+            defectFields.style.display = 'none';
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('error');
+            });
+        }
+
+        // Update inspection table
+        function updateInspectionTable() {
+            if (inspections.length === 0) {
+                tableContent.style.display = 'none';
+                emptyTable.style.display = 'block';
+            } else {
+                tableContent.style.display = 'block';
+                emptyTable.style.display = 'none';
+                
+                inspectionTableBody.innerHTML = inspections.map(insp => `
+                    <tr>
+                        <td>${insp.serialNumber}</td>
+                        <td><span class="status-badge ${insp.result}">${insp.result.toUpperCase()}</span></td>
+                        <td>${insp.defectType}</td>
+                        <td>${insp.severity !== '-' ? `<span class="severity-badge ${insp.severity}">${insp.severity.toUpperCase()}</span>` : '-'}</td>
+                        <td>${insp.timestamp}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Update counter
+        function updateCounter() {
+            inspectedCountEl.textContent = inspections.length;
+            targetCountEl.textContent = selectedTarget;
+        }
+
+        // Show/hide functions
+        function showInspectionForm() {
+            counterContainer.style.display = 'block';
+            inspectionFormCard.style.display = 'block';
+            summaryTableCard.style.display = 'block';
+            finalActions.style.display = 'block';
+        }
+
+        function hideInspectionForm() {
+            counterContainer.style.display = 'none';
+            inspectionFormCard.style.display = 'none';
+            summaryTableCard.style.display = 'none';
+            finalActions.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successText.textContent = message;
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Submit results
+        submitResultsBtn.addEventListener('click', function() {
+            if (inspections.length === 0) {
+                alert('Please add at least one inspection before submitting.');
+                return;
+            }
+            
+            if (confirm(`Submit ${inspections.length} inspection results? This action cannot be undone.`)) {
+                showSuccess('Results submitted successfully!');
+                setTimeout(() => {
+                    // Reset form
+                    projectSelect.value = '';
+                    workUnitSelect.innerHTML = '<option value="">Select project first</option>';
+                    workUnitSelect.disabled = true;
+                    targetUnitsInput.value = '-';
+                    inspections = [];
+                    hideInspectionForm();
+                    addInspectionBtn.disabled = false;
+                    counterBadge.classList.remove('complete');
+                }, 2000);
+            }
+        });
+
+        // Save progress
+        saveProgressBtn.addEventListener('click', function() {
+            if (inspections.length === 0) {
+                alert('No inspections to save.');
+                return;
+            }
+            showSuccess('Progress saved successfully!');
+        });
+    </script>
+</body>
+</html>

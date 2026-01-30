@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Employees - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc2626;
+            margin-left: 4px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .form-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-help {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        /* Employee Table */
+        .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .employee-table thead {
+            background-color: #f8fafc;
+        }
+
+        .employee-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .employee-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .employee-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .employee-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Checkbox */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #1e293b;
+        }
+
+        /* Employee Info */
+        .employee-name {
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .employee-id {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .employee-role {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.available {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.busy {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.unavailable {
+            background-color: #f1f5f9;
+            color: #64748b;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        /* Selection Summary */
+        .selection-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .selection-count {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .selection-count strong {
+            color: #1e293b;
+        }
+
+        .clear-selection {
+            color: #64748b;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .clear-selection:hover {
+            color: #1e293b;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background-color: #d1fae5;
+            border: 1px solid #6ee7b7;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            color: #065f46;
+            font-size: 14px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .success-message.show {
+            display: flex;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            color: #cbd5e1;
+        }
+
+        .empty-state-text {
+            font-size: 15px;
+            color: #64748b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .employee-table {
+                font-size: 13px;
+            }
+
+            .employee-table th,
+            .employee-table td {
+                padding: 12px 8px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .selection-summary {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">John Martinez</div>
+                <div class="user-role">Supervisor</div>
+            </div>
+            <div class="user-avatar">JM</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="create-project.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Create Project
+            </a>
+            <a href="#" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Assign Employees
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                Define Units
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                Project Tracking
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Assign Employees</h1>
+            <p class="page-subtitle">Assign employees to active projects for quality inspection tasks</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <span id="successMessageText">Employees assigned successfully!</span>
+            </div>
+
+            <!-- Project Selector Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Select Project</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="project" class="form-label">
+                            Project
+                            <span class="required">*</span>
+                        </label>
+                        <select id="project" name="project" class="form-select">
+                            <option value="">Choose a project</option>
+                            <option value="engine-block">Engine Block Quality Check - Ford Motor Company</option>
+                            <option value="transmission">Transmission Assembly Inspection - General Motors</option>
+                            <option value="brake-system">Brake System Validation - Toyota Manufacturing</option>
+                            <option value="suspension">Suspension Component Testing - Honda Automotive</option>
+                            <option value="electrical">Electrical Wiring Audit - Nissan Parts Division</option>
+                        </select>
+                        <div class="form-help">Select the project you want to assign employees to</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee List Card -->
+            <div class="card" id="employeeCard" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">Available Employees</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Selection Summary -->
+                    <div class="selection-summary" id="selectionSummary" style="display: none;">
+                        <span class="selection-count">
+                            <strong id="selectedCount">0</strong> employee(s) selected
+                        </span>
+                        <button type="button" class="clear-selection" id="clearSelection">Clear selection</button>
+                    </div>
+
+                    <!-- Employee Table -->
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">
+                                    <input type="checkbox" class="checkbox" id="selectAll">
+                                </th>
+                                <th>Employee</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp001">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Sarah Chen</div>
+                                    <div class="employee-id">ID: EMP-001</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Quality Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp002">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Michael Rodriguez</div>
+                                    <div class="employee-id">ID: EMP-002</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Quality Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp003">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Emily Johnson</div>
+                                    <div class="employee-id">ID: EMP-003</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Senior Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge busy">
+                                        <span class="status-dot"></span>
+                                        Busy
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp004">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">David Kim</div>
+                                    <div class="employee-id">ID: EMP-004</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Quality Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp005">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Amanda Patel</div>
+                                    <div class="employee-id">ID: EMP-005</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Lead Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp006">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">James Wilson</div>
+                                    <div class="employee-id">ID: EMP-006</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Quality Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge unavailable">
+                                        <span class="status-dot"></span>
+                                        On Leave
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp007">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Lisa Anderson</div>
+                                    <div class="employee-id">ID: EMP-007</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Quality Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="checkbox-wrapper">
+                                        <input type="checkbox" class="checkbox employee-checkbox" data-id="emp008">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="employee-name">Robert Martinez</div>
+                                    <div class="employee-id">ID: EMP-008</div>
+                                </td>
+                                <td>
+                                    <span class="employee-role">Senior Inspector</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge available">
+                                        <span class="status-dot"></span>
+                                        Available
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-primary" id="assignButton" disabled>Assign Selected Employees</button>
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='dashboard.html'">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const projectSelect = document.getElementById('project');
+        const employeeCard = document.getElementById('employeeCard');
+        const employeeCheckboxes = document.querySelectorAll('.employee-checkbox');
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const assignButton = document.getElementById('assignButton');
+        const selectionSummary = document.getElementById('selectionSummary');
+        const selectedCount = document.getElementById('selectedCount');
+        const clearSelectionBtn = document.getElementById('clearSelection');
+        const successMessage = document.getElementById('successMessage');
+
+        // Show employee card when project is selected
+        projectSelect.addEventListener('change', function() {
+            if (this.value) {
+                employeeCard.style.display = 'block';
+                employeeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                employeeCard.style.display = 'none';
+                clearAllSelections();
+            }
+        });
+
+        // Update selection count and button state
+        function updateSelectionState() {
+            const checkedBoxes = document.querySelectorAll('.employee-checkbox:checked');
+            const count = checkedBoxes.length;
+            
+            selectedCount.textContent = count;
+            
+            if (count > 0) {
+                assignButton.disabled = false;
+                selectionSummary.style.display = 'flex';
+            } else {
+                assignButton.disabled = true;
+                selectionSummary.style.display = 'none';
+            }
+
+            // Update select all checkbox state
+            const allChecked = employeeCheckboxes.length === checkedBoxes.length;
+            const someChecked = count > 0 && count < employeeCheckboxes.length;
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked;
+        }
+
+        // Individual checkbox change
+        employeeCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelectionState);
+        });
+
+        // Select all functionality
+        selectAllCheckbox.addEventListener('change', function() {
+            employeeCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateSelectionState();
+        });
+
+        // Clear selection
+        function clearAllSelections() {
+            employeeCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            selectAllCheckbox.checked = false;
+            updateSelectionState();
+        }
+
+        clearSelectionBtn.addEventListener('click', clearAllSelections);
+
+        // Assign employees
+        assignButton.addEventListener('click', function() {
+            const selectedProject = projectSelect.options[projectSelect.selectedIndex].text;
+            const checkedBoxes = document.querySelectorAll('.employee-checkbox:checked');
+            const count = checkedBoxes.length;
+
+            // Show success message
+            document.getElementById('successMessageText').textContent = 
+                `${count} employee(s) successfully assigned to "${selectedProject}"`;
+            successMessage.classList.add('show');
+
+            // Clear selections
+            clearAllSelections();
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

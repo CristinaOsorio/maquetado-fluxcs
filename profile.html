@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile</title>
+
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.completed {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .status-badge.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Progress Bar */
+        .progress-bar-mini {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-mini-fill {
+            height: 100%;
+            background-color: #1e293b;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-small {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Chart Placeholder */
+        .chart-placeholder {
+            width: 100%;
+            height: 300px;
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 14px;
+            position: relative;
+        }
+
+        /* Pie Chart Simulation */
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #10b981 0deg 324deg,
+                #ef4444 324deg 360deg
+            );
+            position: relative;
+        }
+
+        .pie-chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .pie-chart-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .pie-chart-label {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        .legend-color.approved {
+            background-color: #10b981;
+        }
+
+        .legend-color.rejected {
+            background-color: #ef4444;
+        }
+
+        /* Bar Chart Simulation */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 240px;
+            gap: 12px;
+            padding: 0 20px;
+        }
+
+        .bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar {
+            width: 100%;
+            background-color: #1e293b;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Report List */
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .report-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .report-item:hover {
+            background-color: #f1f5f9;
+        }
+
+        .report-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .report-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .report-date {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+
+            .bar-chart {
+                padding: 0 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= HEADER (REUSED) ================= -->
+<header class="app-header">
+  <div class="header-left">Automotive Quality Management System</div>
+  <div class="header-right">
+    <span class="user-name">Carlos Mendoza</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR (REUSED) ================= -->
+<aside class="sidebar">
+  <ul class="nav-list">
+    <li>Dashboard</li>
+    <li class="active">Profile</li>
+    <li>Projects</li>
+    <li>Reports</li>
+    <li>Logout</li>
+  </ul>
+</aside>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>Profile</h1>
+    <p>Manage your personal information and account settings.</p>
+  </div>
+
+  <div class="content-container">
+
+    <!-- ================= CARD 1 — USER INFORMATION ================= -->
+    <div class="card">
+      <h3>User Information</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email">
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" id="role" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Company / Client</label>
+          <input type="text" id="company" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="phone">
+        </div>
+
+        <div class="form-group">
+          <label>Position / Job Title</label>
+          <input type="text" id="position">
+        </div>
+
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+        <button class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ================= CARD 2 — ACCOUNT SECURITY ================= -->
+    <div class="card">
+      <h3>Account Security</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="currentPass">
+        </div>
+
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="newPass">
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPass">
+        </div>
+
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-primary" onclick="updatePassword()">Update Password</button>
+      </div>
+    </div>
+
+    <!-- ================= CARD 3 — PREFERENCES ================= -->
+    <div class="card">
+      <h3>Preferences</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Email Notifications</label>
+          <input type="checkbox" id="notifications">
+        </div>
+
+        <div class="form-group">
+          <label>Language</label>
+          <select id="language">
+            <option>English</option>
+            <option>Spanish</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Theme</label>
+          <select id="theme">
+            <option>Light</option>
+            <option>Dark</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= CARD 4 — SESSION INFO ================= -->
+    <div class="card">
+      <h3>Session Info</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Last Login</label>
+          <input type="text" id="lastLogin" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Account Created</label>
+          <input type="text" id="created" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Active Role</label>
+          <input type="text" id="activeRole" readonly>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ================= MOCK JS ================= -->
+<script>
+
+const user = {
+  name: "Carlos Mendoza",
+  email: "carlos.mendoza@autocorp.com",
+  role: "Client",
+  company: "AutoCorp Manufacturing",
+  phone: "+52 55 4821 9033",
+  position: "Quality Representative",
+  lastLogin: "2026-01-28 08:41",
+  created: "2025-06-12"
+};
+
+function loadUser() {
+
+  fullName.value = user.name;
+  email.value = user.email;
+  role.value = user.role;
+  company.value = user.company;
+  phone.value = user.phone;
+  position.value = user.position;
+
+  lastLogin.value = user.lastLogin;
+  created.value = user.created;
+  activeRole.value = user.role;
+
+  notifications.checked = true;
+
+  // Client cannot edit company or role
+  if(user.role === "Client"){
+    company.disabled = true;
+    role.disabled = true;
+  }
+}
+
+function saveProfile(){
+
+  if(!fullName.value || !email.value){
+    alert("Name and email are required.");
+    return;
+  }
+
+  alert("Profile updated successfully.");
+}
+
+function updatePassword(){
+
+  if(newPass.value !== confirmPass.value){
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if(!newPass.value){
+    alert("Password required.");
+    return;
+  }
+
+  alert("Password updated.");
+}
+
+loadUser();
+
+</script>
+
+</body>
+</html>
