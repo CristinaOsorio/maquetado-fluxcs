@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detected Defects - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-input {
+            min-width: 200px;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+            min-width: 140px;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .data-table tbody tr.selected {
+            background-color: #e0f2fe;
+        }
+
+        .data-table tbody tr.critical-row {
+            background-color: #fef2f2;
+        }
+
+        .data-table tbody tr.critical-row:hover {
+            background-color: #fee2e2;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.critical {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.major {
+            background-color: #fed7aa;
+            color: #9a3412;
+        }
+
+        .status-badge.minor {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.open {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.in-review {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .status-badge.closed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-small {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .details-panel.show {
+            display: block;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .details-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .details-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .details-value {
+            font-size: 15px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .description-box {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .description-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .description-content {
+            font-size: 14px;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        /* Evidence Gallery */
+        .evidence-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .evidence-item {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .evidence-item:hover {
+            border-color: #1e293b;
+            transform: scale(1.05);
+        }
+
+        .evidence-placeholder {
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            padding: 12px;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .chart-section {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chart-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chart-bar-label {
+            min-width: 80px;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .chart-bar-track {
+            flex: 1;
+            height: 24px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            background-color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            transition: width 0.5s;
+        }
+
+        .chart-bar-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: #e2e8f0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .evidence-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-input,
+            .form-select {
+                min-width: 100%;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .evidence-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Sarah Chen</div>
+                <div class="user-role">Inspector</div>
+            </div>
+            <div class="user-avatar">SC</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="./inspector-workspace.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="./detected-defects.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                Inspections
+            </a>
+            <a href="inspection-registration.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <path d="M9 14l2 2 4-4"/>
+                </svg>
+                Inspection Registration
+            </a>
+            <a href="./inspection-history.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                Defects
+            </a>
+            <a href="./reports.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Detected Defects</h1>
+            <p class="page-subtitle">Review and track defects identified during inspections</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- CARD 1: Defect KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="totalDefects">0</div>
+                    <div class="kpi-label">Total Defects Found</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="criticalDefects">0</div>
+                    <div class="kpi-label">Critical Defects</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="majorDefects">0</div>
+                    <div class="kpi-label">Major Defects</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="minorDefects">0</div>
+                    <div class="kpi-label">Minor Defects</div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Defects Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defects Tracking</h2>
+                    <div class="filter-bar">
+                        <input type="text" class="form-input" id="searchInput" placeholder="Search defects...">
+                        <select class="form-select" id="severityFilter">
+                            <option value="">All Severity</option>
+                            <option value="critical">Critical</option>
+                            <option value="major">Major</option>
+                            <option value="minor">Minor</option>
+                        </select>
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="open">Open</option>
+                            <option value="in-review">In Review</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                        <input type="date" class="form-select" id="dateFilter">
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Unit ID</th>
+                                <th>Defect Code</th>
+                                <th>Category</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="defectsTableBody">
+                            <!-- Rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CARD 3: Defect Detail Panel -->
+            <div class="card details-panel" id="detailsPanel">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Details</h2>
+                    <button class="btn btn-secondary btn-small" onclick="closeDetails()">Close</button>
+                </div>
+                <div class="card-body">
+                    <div class="details-grid">
+                        <div class="details-item">
+                            <span class="details-label">Defect Code</span>
+                            <span class="details-value" id="detailCode">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Project</span>
+                            <span class="details-value" id="detailProject">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Unit ID</span>
+                            <span class="details-value" id="detailUnitId">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Category</span>
+                            <span class="details-value" id="detailCategory">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Severity</span>
+                            <span class="details-value" id="detailSeverity">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Status</span>
+                            <span class="details-value" id="detailStatus">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Reported By</span>
+                            <span class="details-value" id="detailReporter">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Date & Time</span>
+                            <span class="details-value" id="detailTimestamp">-</span>
+                        </div>
+                    </div>
+
+                    <div class="description-box">
+                        <span class="description-label">Defect Description</span>
+                        <div class="description-content" id="detailDescription">-</div>
+                    </div>
+
+                    <div class="description-box">
+                        <span class="description-label">Root Cause Analysis</span>
+                        <div class="description-content" id="detailRootCause">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: Evidence Gallery -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Evidence</h2>
+                </div>
+                <div class="card-body">
+                    <div class="evidence-gallery">
+                        <div class="evidence-item" onclick="openImageModal('Wide View')">
+                            <div class="evidence-placeholder">Wide View<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Close-up')">
+                            <div class="evidence-placeholder">Close-up<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Measurement')">
+                            <div class="evidence-placeholder">Measurement<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Context')">
+                            <div class="evidence-placeholder">Context<br>📷</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5: Defect Trends -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Analysis</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <div class="chart-section">
+                            <h3 class="chart-title">Defects by Severity</h3>
+                            <div class="chart-bars">
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Critical</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 25%; background: linear-gradient(to right, #dc2626, #ef4444);">
+                                            <span class="chart-bar-value">3</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Major</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 58%; background: linear-gradient(to right, #ea580c, #f97316);">
+                                            <span class="chart-bar-value">7</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Minor</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 17%; background: linear-gradient(to right, #ca8a04, #eab308);">
+                                            <span class="chart-bar-value">2</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-section">
+                            <h3 class="chart-title">Defects by Category</h3>
+                            <div class="chart-bars">
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Mechanical</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 42%;">
+                                            <span class="chart-bar-value">5</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Surface</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 33%;">
+                                            <span class="chart-bar-value">4</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Material</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 17%;">
+                                            <span class="chart-bar-value">2</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chart-bar-item">
+                                    <span class="chart-bar-label">Assembly</span>
+                                    <div class="chart-bar-track">
+                                        <div class="chart-bar-fill" style="width: 8%;">
+                                            <span class="chart-bar-value">1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeImageModal()">✕</button>
+            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;" id="modalTitle">Image Preview</h3>
+            <div style="text-align: center; padding: 40px; background-color: #f1f5f9; border-radius: 8px;">
+                <p style="color: #64748b; font-size: 14px;">This is a demo placeholder for defect evidence photos.</p>
+                <p style="color: #64748b; font-size: 14px; margin-top: 8px;">In production, actual photos would be displayed here.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock defects data
+        const defects = [
+            {
+                id: 1,
+                date: '2026-02-03',
+                timestamp: 'Feb 03, 2026 at 11:30 AM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01059',
+                code: 'DEF-2026-0245',
+                category: 'Surface Defect',
+                severity: 'minor',
+                status: 'closed',
+                description: 'Minor surface scratches detected on the outer casing. Scratches are superficial and do not affect structural integrity. Cosmetic issue only.',
+                rootCause: 'Improper handling during transport. Revised handling procedures implemented to prevent recurrence.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 2,
+                date: '2026-02-02',
+                timestamp: 'Feb 02, 2026 at 02:30 PM',
+                project: 'Transmission Assembly',
+                unitId: 'SN-2026-02034',
+                code: 'DEF-2026-0244',
+                category: 'Mechanical Defect',
+                severity: 'critical',
+                status: 'in-review',
+                description: 'Gear teeth misalignment detected in primary shaft. Measured deviation of 0.8mm from specification. This defect will cause premature wear and potential failure.',
+                rootCause: 'Manufacturing process deviation during gear cutting operation. Tooling calibration required. Investigation ongoing.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 3,
+                date: '2026-02-02',
+                timestamp: 'Feb 02, 2026 at 02:45 PM',
+                project: 'Transmission Assembly',
+                unitId: 'SN-2026-02034',
+                code: 'DEF-2026-0243',
+                category: 'Mechanical Defect',
+                severity: 'major',
+                status: 'in-review',
+                description: 'Oil seal showing minor seepage from rear seal location. Detected during pressure test. Leak rate measured at 2ml/hour.',
+                rootCause: 'Seal installation procedure not followed correctly. Training gap identified. Corrective action plan in development.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 4,
+                date: '2026-02-01',
+                timestamp: 'Feb 01, 2026 at 01:20 PM',
+                project: 'Suspension Components',
+                unitId: 'SN-2026-04015',
+                code: 'DEF-2026-0242',
+                category: 'Surface Defect',
+                severity: 'minor',
+                status: 'closed',
+                description: 'Minor surface rust detected on mounting bracket. Corrosion limited to surface layer, approximately 0.2mm depth. Does not compromise structural integrity.',
+                rootCause: 'Inadequate protective coating application. Surface preparation protocol updated and verified.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 5,
+                date: '2026-02-01',
+                timestamp: 'Feb 01, 2026 at 01:35 PM',
+                project: 'Suspension Components',
+                unitId: 'SN-2026-04015',
+                code: 'DEF-2026-0241',
+                category: 'Dimensional Defect',
+                severity: 'major',
+                status: 'open',
+                description: 'Mounting hole alignment out of tolerance. Measured deviation of 2mm from blueprint specification. Holes located at positions inconsistent with assembly requirements.',
+                rootCause: 'CNC programming error in drilling operation. Program corrected and verification test completed successfully.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 6,
+                date: '2026-01-31',
+                timestamp: 'Jan 31, 2026 at 10:30 AM',
+                project: 'Brake System Validation',
+                unitId: 'SN-2026-03026',
+                code: 'DEF-2026-0240',
+                category: 'Material Defect',
+                severity: 'critical',
+                status: 'closed',
+                description: 'Left front brake pad measured below minimum thickness specification. Current thickness 3.2mm, minimum spec 4.5mm. Critical safety issue requiring immediate attention.',
+                rootCause: 'Parts supplier quality issue. Batch inspection revealed multiple units affected. Supplier corrective action implemented and verified.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 7,
+                date: '2026-01-30',
+                timestamp: 'Jan 30, 2026 at 03:15 PM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01052',
+                code: 'DEF-2026-0239',
+                category: 'Surface Defect',
+                severity: 'major',
+                status: 'closed',
+                description: 'Paint finish showing orange peel texture pattern. Surface roughness exceeds specification limits. Visual quality below customer acceptance criteria.',
+                rootCause: 'Paint booth temperature control malfunction. Equipment serviced and process parameters re-established within specification.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 8,
+                date: '2026-01-29',
+                timestamp: 'Jan 29, 2026 at 11:45 AM',
+                project: 'Transmission Assembly',
+                unitId: 'SN-2026-02030',
+                code: 'DEF-2026-0238',
+                category: 'Mechanical Defect',
+                severity: 'major',
+                status: 'closed',
+                description: 'Bearing play exceeding specification limits. Measured radial clearance 0.15mm, specification maximum 0.08mm. Will cause excessive vibration and premature wear.',
+                rootCause: 'Bearing supplier tolerance issue. Batch inspection completed, affected units identified and replaced. Supplier placed on quality watch.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 9,
+                date: '2026-01-28',
+                timestamp: 'Jan 28, 2026 at 02:00 PM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01048',
+                code: 'DEF-2026-0237',
+                category: 'Material Defect',
+                severity: 'major',
+                status: 'closed',
+                description: 'Porosity detected in casting. Ultrasonic inspection revealed internal voids in critical stress area. Structural integrity potentially compromised.',
+                rootCause: 'Casting process gas entrapment. Foundry process parameters adjusted, degassing procedure enhanced and validated.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 10,
+                date: '2026-01-27',
+                timestamp: 'Jan 27, 2026 at 09:30 AM',
+                project: 'Brake System Validation',
+                unitId: 'SN-2026-03022',
+                code: 'DEF-2026-0236',
+                category: 'Assembly Defect',
+                severity: 'critical',
+                status: 'closed',
+                description: 'Hydraulic line connection torque below specification. Measured at 18 Nm, specification requires 25 Nm minimum. Risk of connection failure under pressure.',
+                rootCause: 'Torque wrench calibration drift. All assembly tools recalibrated and verification process implemented.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 11,
+                date: '2026-01-26',
+                timestamp: 'Jan 26, 2026 at 04:20 PM',
+                project: 'Suspension Components',
+                unitId: 'SN-2026-04012',
+                code: 'DEF-2026-0235',
+                category: 'Surface Defect',
+                severity: 'major',
+                status: 'closed',
+                description: 'Coating thickness below specification on critical wear surfaces. Measured average 45 microns, specification minimum 60 microns. Reduced corrosion protection.',
+                rootCause: 'Coating application equipment malfunction. Equipment repaired, coating process verified with sample testing.',
+                reporter: 'Sarah Chen'
+            },
+            {
+                id: 12,
+                date: '2026-01-25',
+                timestamp: 'Jan 25, 2026 at 01:10 PM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01043',
+                code: 'DEF-2026-0234',
+                category: 'Mechanical Defect',
+                severity: 'minor',
+                status: 'closed',
+                description: 'Fastener thread engagement slightly below optimal. Measured 4.5 turns, specification recommends 5 turns minimum. Still within acceptable functional range.',
+                rootCause: 'Thread depth variation within tolerance. No corrective action required, noted for trend monitoring.',
+                reporter: 'Sarah Chen'
+            }
+        ];
+
+        let selectedDefect = null;
+        let filteredDefects = [...defects];
+
+        // Calculate KPIs
+        const totalDefects = defects.length;
+        const criticalDefects = defects.filter(d => d.severity === 'critical').length;
+        const majorDefects = defects.filter(d => d.severity === 'major').length;
+        const minorDefects = defects.filter(d => d.severity === 'minor').length;
+
+        // Animate counter
+        function animateCounter(element, target, duration = 800) {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // Populate KPIs
+        window.addEventListener('load', function() {
+            animateCounter(document.getElementById('totalDefects'), totalDefects);
+            animateCounter(document.getElementById('criticalDefects'), criticalDefects);
+            animateCounter(document.getElementById('majorDefects'), majorDefects);
+            animateCounter(document.getElementById('minorDefects'), minorDefects);
+        });
+
+        // Render defects table
+        function renderDefectsTable() {
+            const tbody = document.getElementById('defectsTableBody');
+            tbody.innerHTML = filteredDefects.map(defect => `
+                <tr onclick="viewDetails(${defect.id})" class="${defect.severity === 'critical' ? 'critical-row' : ''} ${selectedDefect?.id === defect.id ? 'selected' : ''}">
+                    <td>${defect.date}</td>
+                    <td style="font-weight: 500;">${defect.project}</td>
+                    <td>${defect.unitId}</td>
+                    <td>${defect.code}</td>
+                    <td>${defect.category}</td>
+                    <td><span class="status-badge ${defect.severity}">${defect.severity.charAt(0).toUpperCase() + defect.severity.slice(1)}</span></td>
+                    <td><span class="status-badge ${defect.status}">${defect.status.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); viewDetails(${defect.id})">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // View defect details
+        window.viewDetails = function(defectId) {
+            selectedDefect = defects.find(d => d.id === defectId);
+            if (!selectedDefect) return;
+
+            // Populate details
+            document.getElementById('detailCode').textContent = selectedDefect.code;
+            document.getElementById('detailProject').textContent = selectedDefect.project;
+            document.getElementById('detailUnitId').textContent = selectedDefect.unitId;
+            document.getElementById('detailCategory').textContent = selectedDefect.category;
+            document.getElementById('detailSeverity').innerHTML = `<span class="status-badge ${selectedDefect.severity}">${selectedDefect.severity.charAt(0).toUpperCase() + selectedDefect.severity.slice(1)}</span>`;
+            document.getElementById('detailStatus').innerHTML = `<span class="status-badge ${selectedDefect.status}">${selectedDefect.status.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</span>`;
+            document.getElementById('detailReporter').textContent = selectedDefect.reporter;
+            document.getElementById('detailTimestamp').textContent = selectedDefect.timestamp;
+            document.getElementById('detailDescription').textContent = selectedDefect.description;
+            document.getElementById('detailRootCause').textContent = selectedDefect.rootCause;
+
+            // Show panel and scroll
+            document.getElementById('detailsPanel').classList.add('show');
+            document.getElementById('detailsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // Update table selection
+            renderDefectsTable();
+        };
+
+        // Close details panel
+        window.closeDetails = function() {
+            document.getElementById('detailsPanel').classList.remove('show');
+            selectedDefect = null;
+            renderDefectsTable();
+        };
+
+        // Filter functions
+        document.getElementById('searchInput').addEventListener('input', function() {
+            filterDefects();
+        });
+
+        document.getElementById('severityFilter').addEventListener('change', function() {
+            filterDefects();
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            filterDefects();
+        });
+
+        document.getElementById('dateFilter').addEventListener('change', function() {
+            filterDefects();
+        });
+
+        function filterDefects() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const severityFilter = document.getElementById('severityFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            filteredDefects = defects.filter(defect => {
+                const matchesSearch = !searchTerm || 
+                    defect.code.toLowerCase().includes(searchTerm) ||
+                    defect.unitId.toLowerCase().includes(searchTerm) ||
+                    defect.project.toLowerCase().includes(searchTerm) ||
+                    defect.category.toLowerCase().includes(searchTerm);
+                
+                const matchesSeverity = !severityFilter || defect.severity === severityFilter;
+                const matchesStatus = !statusFilter || defect.status === statusFilter;
+                const matchesDate = !dateFilter || defect.date === dateFilter;
+
+                return matchesSearch && matchesSeverity && matchesStatus && matchesDate;
+            });
+
+            renderDefectsTable();
+        }
+
+        // Image modal functions
+        window.openImageModal = function(title) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('imageModal').classList.add('show');
+        };
+
+        window.closeImageModal = function() {
+            document.getElementById('imageModal').classList.remove('show');
+        };
+
+        // Close modal on outside click
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+
+        // Initial render
+        renderDefectsTable();
+    </script>
+</body>
+</html>

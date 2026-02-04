@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1400px;
+        }
+
+        /* KPI Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: box-shadow 0.2s;
+        }
+
+        .summary-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon.blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .card-icon.green {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .card-icon.orange {
+            background-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .card-icon.red {
+            background-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .card-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-title-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Filters Section */
+        .filters-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            padding: 20px 24px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #0f172a;
+            background: white;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .filter-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f8fafc;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        tbody tr.selected {
+            background-color: #eff6ff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.failed {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Log Details Panel */
+        .details-panel {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .details-panel.show {
+            display: block;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .details-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .close-details {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-details:hover {
+            color: #1e293b;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .detail-value code {
+            background-color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            color: #cbd5e1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .filters-section {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Admin User</div>
+                <div class="user-role">Administrator</div>
+            </div>
+            <div class="user-avatar">AU</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="administrator-dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="user-management.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                User Management
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 3h18v18H3z"/>
+                    <path d="M3 9h18"/>
+                    <path d="M9 21V9"/>
+                </svg>
+                Projects
+            </a>
+            <a href="audit-logs.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Audit Logs
+            </a>
+            <a href="system-settings.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6"/>
+                    <path d="M1 12h6m6 0h6"/>
+                </svg>
+                System Settings
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Audit Logs</h1>
+            <p class="page-subtitle">Complete system activity history and traceability</p>
+        </div>
+
+        <div class="content-container">
+            <!-- KPI Summary Cards -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="card-header">
+                        <span class="card-label">Total Actions Logged</span>
+                        <div class="card-icon blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="card-value" id="totalLogs">0</div>
+                    <div class="card-trend">All time records</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-header">
+                        <span class="card-label">Today Activities</span>
+                        <div class="card-icon green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="card-value" id="todayLogs">0</div>
+                    <div class="card-trend">Last 24 hours</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-header">
+                        <span class="card-label">Failed Operations</span>
+                        <div class="card-icon red">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="15" y1="9" x2="9" y2="15"/>
+                                <line x1="9" y1="9" x2="15" y2="15"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="card-value" id="failedLogs">0</div>
+                    <div class="card-trend">Requires attention</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-header">
+                        <span class="card-label">Active Users</span>
+                        <div class="card-icon orange">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="card-value" id="activeUsers">0</div>
+                    <div class="card-trend">Currently logged in</div>
+                </div>
+            </div>
+
+            <!-- Audit Log Table Card -->
+            <div class="card">
+                <div class="card-title-section">
+                    <h2 class="card-title">System Activity Logs</h2>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <label class="filter-label">Search</label>
+                        <input type="text" id="searchInput" class="filter-input" placeholder="Search user, action...">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Module</label>
+                        <select id="moduleFilter" class="filter-select">
+                            <option value="">All Modules</option>
+                            <option value="authentication">Authentication</option>
+                            <option value="users">User Management</option>
+                            <option value="projects">Projects</option>
+                            <option value="inspections">Inspections</option>
+                            <option value="reports">Reports</option>
+                            <option value="system">System Settings</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Date From</label>
+                        <input type="date" id="dateFrom" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Date To</label>
+                        <input type="date" id="dateTo" class="filter-input">
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                                <th>Module</th>
+                                <th>Entity</th>
+                                <th>Status</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Log Details Panel -->
+            <div class="details-panel" id="detailsPanel">
+                <div class="details-header">
+                    <h3 class="details-title">Log Entry Details</h3>
+                    <button class="close-details" id="closeDetails">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="detailsContent">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Export Actions Card -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="exportCSV()">
+                            <span>Export CSV</span>
+                        </button>
+                        <button class="btn btn-primary" onclick="exportPDF()">
+                            <span>Export PDF</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearFilters()">
+                            <span>Clear Filters</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mock audit log data
+        const auditLogs = [
+            {
+                id: 1,
+                timestamp: '2026-01-31 14:23:15',
+                user: 'Sarah Chen',
+                role: 'Quality Inspector',
+                action: 'Created inspection report',
+                module: 'inspections',
+                entity: 'Report #IR-2845',
+                status: 'success',
+                ip: '192.168.1.45',
+                description: 'Created new inspection report for Engine Block Quality Check project',
+                before: null,
+                after: '{"status": "draft", "units": 150}',
+                device: 'Chrome 120.0 - Windows 10'
+            },
+            {
+                id: 2,
+                timestamp: '2026-01-31 14:15:42',
+                user: 'John Martinez',
+                role: 'Supervisor',
+                action: 'Updated project',
+                module: 'projects',
+                entity: 'Project #PRJ-1024',
+                status: 'success',
+                ip: '192.168.1.32',
+                description: 'Modified project timeline and assigned new employees',
+                before: '{"end_date": "2026-02-15", "employees": 5}',
+                after: '{"end_date": "2026-02-28", "employees": 8}',
+                device: 'Firefox 121.0 - macOS'
+            },
+            {
+                id: 3,
+                timestamp: '2026-01-31 13:58:20',
+                user: 'Admin User',
+                role: 'Administrator',
+                action: 'Failed login attempt',
+                module: 'authentication',
+                entity: 'User #USR-045',
+                status: 'failed',
+                ip: '203.45.67.89',
+                description: 'Multiple failed authentication attempts detected',
+                before: null,
+                after: null,
+                device: 'Chrome 120.0 - Unknown'
+            },
+            {
+                id: 4,
+                timestamp: '2026-01-31 13:45:10',
+                user: 'Emily Johnson',
+                role: 'Senior Inspector',
+                action: 'Approved inspection',
+                module: 'inspections',
+                entity: 'Unit #UNIT-7823',
+                status: 'success',
+                ip: '192.168.1.56',
+                description: 'Marked unit as approved after quality verification',
+                before: '{"status": "pending"}',
+                after: '{"status": "approved", "approved_by": "EMP-003"}',
+                device: 'Safari 17.2 - iOS 17'
+            },
+            {
+                id: 5,
+                timestamp: '2026-01-31 13:30:05',
+                user: 'Michael Rodriguez',
+                role: 'Quality Inspector',
+                action: 'Rejected unit',
+                module: 'inspections',
+                entity: 'Unit #UNIT-7822',
+                status: 'success',
+                ip: '192.168.1.47',
+                description: 'Unit rejected due to quality defects',
+                before: '{"status": "pending"}',
+                after: '{"status": "rejected", "reason": "Surface defects detected"}',
+                device: 'Chrome 120.0 - Windows 11'
+            },
+            {
+                id: 6,
+                timestamp: '2026-01-31 12:50:33',
+                user: 'Admin User',
+                role: 'Administrator',
+                action: 'Created user account',
+                module: 'users',
+                entity: 'User #USR-078',
+                status: 'success',
+                ip: '192.168.1.10',
+                description: 'New employee account created in system',
+                before: null,
+                after: '{"username": "robert.wilson", "role": "inspector"}',
+                device: 'Chrome 120.0 - Windows 10'
+            },
+            {
+                id: 7,
+                timestamp: '2026-01-31 12:20:15',
+                user: 'David Kim',
+                role: 'Quality Inspector',
+                action: 'Generated report',
+                module: 'reports',
+                entity: 'Report #RPT-5621',
+                status: 'success',
+                ip: '192.168.1.51',
+                description: 'Generated quality summary report for project',
+                before: null,
+                after: '{"format": "PDF", "type": "summary"}',
+                device: 'Edge 120.0 - Windows 11'
+            },
+            {
+                id: 8,
+                timestamp: '2026-01-31 11:45:22',
+                user: 'Amanda Patel',
+                role: 'Lead Inspector',
+                action: 'Updated system settings',
+                module: 'system',
+                entity: 'Settings #CFG-001',
+                status: 'failed',
+                ip: '192.168.1.38',
+                description: 'Attempted to modify email notification settings',
+                before: '{"notifications": true}',
+                after: null,
+                device: 'Chrome 120.0 - macOS'
+            },
+            {
+                id: 9,
+                timestamp: '2026-01-31 11:15:08',
+                user: 'James Wilson',
+                role: 'Quality Inspector',
+                action: 'Logged in',
+                module: 'authentication',
+                entity: 'Session #SES-4521',
+                status: 'success',
+                ip: '192.168.1.62',
+                description: 'User successfully authenticated',
+                before: null,
+                after: '{"session_id": "SES-4521"}',
+                device: 'Chrome 120.0 - Android 14'
+            },
+            {
+                id: 10,
+                timestamp: '2026-01-31 10:55:40',
+                user: 'Lisa Anderson',
+                role: 'Quality Inspector',
+                action: 'Assigned to project',
+                module: 'projects',
+                entity: 'Project #PRJ-1025',
+                status: 'success',
+                ip: '192.168.1.44',
+                description: 'Inspector assigned to Brake System Validation project',
+                before: '{"employees": 4}',
+                after: '{"employees": 5, "new_employee": "EMP-007"}',
+                device: 'Firefox 121.0 - Windows 10'
+            },
+            {
+                id: 11,
+                timestamp: '2026-01-31 10:30:12',
+                user: 'Robert Martinez',
+                role: 'Senior Inspector',
+                action: 'Deleted draft report',
+                module: 'reports',
+                entity: 'Report #RPT-5620',
+                status: 'success',
+                ip: '192.168.1.58',
+                description: 'Removed incomplete draft inspection report',
+                before: '{"status": "draft"}',
+                after: null,
+                device: 'Safari 17.2 - macOS'
+            },
+            {
+                id: 12,
+                timestamp: '2026-01-31 10:00:25',
+                user: 'Admin User',
+                role: 'Administrator',
+                action: 'Modified user permissions',
+                module: 'users',
+                entity: 'User #USR-045',
+                status: 'success',
+                ip: '192.168.1.10',
+                description: 'Updated user role and access permissions',
+                before: '{"role": "inspector"}',
+                after: '{"role": "senior_inspector", "permissions": ["approve"]}',
+                device: 'Chrome 120.0 - Windows 10'
+            }
+        ];
+
+        let filteredLogs = [...auditLogs];
+        let selectedLog = null;
+
+        // Animate counters
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 20);
+        }
+
+        // Update KPIs
+        function updateKPIs() {
+            animateCounter(document.getElementById('totalLogs'), 15847);
+            animateCounter(document.getElementById('todayLogs'), 234);
+            animateCounter(document.getElementById('failedLogs'), 12);
+            animateCounter(document.getElementById('activeUsers'), 47);
+        }
+
+        // Render audit logs table
+        function renderAuditLogs() {
+            const tbody = document.getElementById('auditTableBody');
+            tbody.innerHTML = '';
+
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #64748b;">
+                            No audit logs found matching your filters
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="white-space: nowrap;">${log.timestamp}</td>
+                    <td><strong>${log.user}</strong></td>
+                    <td>${log.role}</td>
+                    <td>${log.action}</td>
+                    <td style="text-transform: capitalize;">${log.module}</td>
+                    <td><code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 12px;">${log.entity}</code></td>
+                    <td><span class="status-badge ${log.status}">${log.status === 'success' ? 'Success' : 'Failed'}</span></td>
+                    <td>${log.ip}</td>
+                `;
+                
+                row.addEventListener('click', () => showLogDetails(log));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show log details
+        function showLogDetails(log) {
+            selectedLog = log;
+            const panel = document.getElementById('detailsPanel');
+            const content = document.getElementById('detailsContent');
+
+            // Remove selection from all rows
+            document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('selected'));
+            
+            // Add selection to clicked row
+            event.currentTarget.classList.add('selected');
+
+            content.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">User</div>
+                    <div class="detail-value"><strong>${log.user}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Role</div>
+                    <div class="detail-value">${log.role}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Action</div>
+                    <div class="detail-value">${log.action}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">${log.description}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Timestamp</div>
+                    <div class="detail-value">${log.timestamp}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Module</div>
+                    <div class="detail-value" style="text-transform: capitalize;">${log.module}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Entity</div>
+                    <div class="detail-value"><code>${log.entity}</code></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value"><span class="status-badge ${log.status}">${log.status === 'success' ? 'Success' : 'Failed'}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">IP Address</div>
+                    <div class="detail-value"><code>${log.ip}</code></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Device</div>
+                    <div class="detail-value">${log.device}</div>
+                </div>
+                ${log.before ? `
+                <div class="detail-row">
+                    <div class="detail-label">Before</div>
+                    <div class="detail-value"><code>${log.before}</code></div>
+                </div>
+                ` : ''}
+                ${log.after ? `
+                <div class="detail-row">
+                    <div class="detail-label">After</div>
+                    <div class="detail-value"><code>${log.after}</code></div>
+                </div>
+                ` : ''}
+            `;
+
+            panel.classList.add('show');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Close details panel
+        document.getElementById('closeDetails').addEventListener('click', () => {
+            document.getElementById('detailsPanel').classList.remove('show');
+            document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('selected'));
+        });
+
+        // Filter logs
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const module = document.getElementById('moduleFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            filteredLogs = auditLogs.filter(log => {
+                const matchSearch = !search || 
+                    log.user.toLowerCase().includes(search) ||
+                    log.action.toLowerCase().includes(search) ||
+                    log.entity.toLowerCase().includes(search);
+                
+                const matchModule = !module || log.module === module;
+                
+                const logDate = new Date(log.timestamp.split(' ')[0]);
+                const matchDateFrom = !dateFrom || logDate >= new Date(dateFrom);
+                const matchDateTo = !dateTo || logDate <= new Date(dateTo);
+
+                return matchSearch && matchModule && matchDateFrom && matchDateTo;
+            });
+
+            renderAuditLogs();
+        }
+
+        // Event listeners for filters
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('moduleFilter').addEventListener('change', applyFilters);
+        document.getElementById('dateFrom').addEventListener('change', applyFilters);
+        document.getElementById('dateTo').addEventListener('change', applyFilters);
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('moduleFilter').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            applyFilters();
+        }
+
+        // Export functions
+        function exportCSV() {
+            alert('CSV export functionality would download audit logs in CSV format');
+        }
+
+        function exportPDF() {
+            alert('PDF export functionality would generate a formatted audit report');
+        }
+
+        // Initialize
+        updateKPIs();
+        renderAuditLogs();
+    </script>
+</body>
+</html>

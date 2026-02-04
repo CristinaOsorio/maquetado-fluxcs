@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #dc2626;
+            margin-left: 4px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.disabled {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .role-badge.admin {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .role-badge.supervisor {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .role-badge.employee {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .role-badge.client {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-small {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar .form-input,
+        .filter-bar .form-select {
+            margin-bottom: 0;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background-color: #d1fae5;
+            border: 1px solid #6ee7b7;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            color: #065f46;
+            font-size: 14px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .success-message.show {
+            display: flex;
+        }
+
+        /* Role Description Grid */
+        .role-desc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .role-desc-card {
+            padding: 20px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .role-desc-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .role-desc-text {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .role-desc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Maria Garcia</div>
+                <div class="user-role">Administrator</div>
+            </div>
+            <div class="user-avatar">MG</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="administrator-dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="user-management.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                User Management
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 3h18v18H3z"/>
+                    <path d="M3 9h18"/>
+                    <path d="M9 21V9"/>
+                </svg>
+                Projects
+            </a>
+            <a href="audit-logs.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Audit Logs
+            </a>
+            <a href="system-settings.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6"/>
+                    <path d="M1 12h6m6 0h6"/>
+                </svg>
+                System Settings
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">User Management</h1>
+            <p class="page-subtitle">Create, manage and control access for all system users</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <span id="successText">User saved successfully!</span>
+            </div>
+
+            <!-- CARD 1: User KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="totalUsers">0</div>
+                    <div class="kpi-label">Total Users</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="adminCount">0</div>
+                    <div class="kpi-label">Administrators</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="8.5" cy="7" r="4"/>
+                            <line x1="20" y1="8" x2="20" y2="14"/>
+                            <line x1="23" y1="11" x2="17" y2="11"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="supervisorCount">0</div>
+                    <div class="kpi-label">Supervisors</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="employeeCount">0</div>
+                    <div class="kpi-label">Employees</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="clientCount">0</div>
+                    <div class="kpi-label">Clients</div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Users Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">System Users</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Filter Bar -->
+                    <div class="filter-bar">
+                        <input type="text" id="searchInput" class="form-input" placeholder="Search by name or email..." style="flex: 1;">
+                        <select id="roleFilter" class="form-select" style="width: 200px;">
+                            <option value="">All Roles</option>
+                            <option value="admin">Administrator</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="employee">Employee</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+
+                    <!-- Table -->
+                    <div style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Assigned Project</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody">
+                                <!-- Rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: Create/Edit User -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Create / Edit User</h2>
+                </div>
+                <div class="card-body">
+                    <form id="userForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fullName" class="form-label">
+                                    Full Name
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" id="fullName" class="form-input" placeholder="Enter full name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email" class="form-label">
+                                    Email
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="email" id="email" class="form-input" placeholder="user@example.com" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userRole" class="form-label">
+                                    Role
+                                    <span class="required">*</span>
+                                </label>
+                                <select id="userRole" class="form-select" required>
+                                    <option value="">Select role</option>
+                                    <option value="admin">Administrator</option>
+                                    <option value="supervisor">Supervisor</option>
+                                    <option value="employee">Employee</option>
+                                    <option value="client">Client</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userStatus" class="form-label">
+                                    Status
+                                    <span class="required">*</span>
+                                </label>
+                                <select id="userStatus" class="form-select" required>
+                                    <option value="active">Active</option>
+                                    <option value="disabled">Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="assignedProject" class="form-label">
+                                Assigned Project
+                            </label>
+                            <select id="assignedProject" class="form-select">
+                                <option value="">None</option>
+                                <option value="engine-block">Engine Block Quality Check - Ford</option>
+                                <option value="transmission">Transmission Assembly - GM</option>
+                                <option value="brake-system">Brake System Validation - Toyota</option>
+                                <option value="suspension">Suspension Testing - Honda</option>
+                                <option value="electrical">Electrical Wiring Audit - Nissan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save User</button>
+                            <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- CARD 4: Role Descriptions -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Role Descriptions</h2>
+                </div>
+                <div class="card-body">
+                    <div class="role-desc-grid">
+                        <div class="role-desc-card">
+                            <div class="role-desc-title">Administrator</div>
+                            <div class="role-desc-text">Full system access including user management, project creation, system settings, and complete oversight of all operations.</div>
+                        </div>
+
+                        <div class="role-desc-card">
+                            <div class="role-desc-title">Supervisor</div>
+                            <div class="role-desc-text">Project and inspection management capabilities. Can assign employees, define work units, track progress, and manage defects.</div>
+                        </div>
+
+                        <div class="role-desc-card">
+                            <div class="role-desc-title">Employee</div>
+                            <div class="role-desc-text">Inspection execution role. Can register inspections, record defects, and complete assigned work units on designated projects.</div>
+                        </div>
+
+                        <div class="role-desc-card">
+                            <div class="role-desc-title">Client</div>
+                            <div class="role-desc-text">Read-only visibility into project progress, inspection results, quality metrics, and downloadable reports for their projects.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mock user data
+        const users = [
+            { id: 1, name: 'Maria Garcia', email: 'maria.garcia@company.com', role: 'admin', status: 'active', project: '', lastLogin: '2026-01-30 09:15' },
+            { id: 2, name: 'James Wilson', email: 'james.wilson@company.com', role: 'admin', status: 'active', project: '', lastLogin: '2026-01-29 14:22' },
+            { id: 3, name: 'Patricia Moore', email: 'patricia.moore@company.com', role: 'admin', status: 'active', project: '', lastLogin: '2026-01-28 11:05' },
+            { id: 4, name: 'John Martinez', email: 'john.martinez@company.com', role: 'supervisor', status: 'active', project: 'Engine Block Quality Check', lastLogin: '2026-01-30 08:45' },
+            { id: 5, name: 'Linda Thompson', email: 'linda.thompson@company.com', role: 'supervisor', status: 'active', project: 'Transmission Assembly', lastLogin: '2026-01-30 07:30' },
+            { id: 6, name: 'Robert Davis', email: 'robert.davis@company.com', role: 'supervisor', status: 'active', project: 'Brake System Validation', lastLogin: '2026-01-29 16:12' },
+            { id: 7, name: 'Sarah Chen', email: 'sarah.chen@company.com', role: 'employee', status: 'active', project: 'Engine Block Quality Check', lastLogin: '2026-01-30 14:32' },
+            { id: 8, name: 'Michael Rodriguez', email: 'michael.rodriguez@company.com', role: 'employee', status: 'active', project: 'Engine Block Quality Check', lastLogin: '2026-01-30 13:15' },
+            { id: 9, name: 'Emily Johnson', email: 'emily.johnson@company.com', role: 'employee', status: 'active', project: 'Transmission Assembly', lastLogin: '2026-01-30 12:50' },
+            { id: 10, name: 'David Kim', email: 'david.kim@company.com', role: 'employee', status: 'active', project: 'Engine Block Quality Check', lastLogin: '2026-01-29 15:40' },
+            { id: 11, name: 'Amanda Patel', email: 'amanda.patel@company.com', role: 'employee', status: 'active', project: 'Brake System Validation', lastLogin: '2026-01-29 14:25' },
+            { id: 12, name: 'Lisa Anderson', email: 'lisa.anderson@company.com', role: 'employee', status: 'disabled', project: '', lastLogin: '2026-01-15 10:20' },
+            { id: 13, name: 'Robert Thompson', email: 'robert.thompson@ford.com', role: 'client', status: 'active', project: 'Engine Block Quality Check', lastLogin: '2026-01-30 11:45' },
+            { id: 14, name: 'Jennifer Williams', email: 'jennifer.williams@gm.com', role: 'client', status: 'active', project: 'Transmission Assembly', lastLogin: '2026-01-29 13:30' },
+            { id: 15, name: 'Christopher Lee', email: 'christopher.lee@toyota.com', role: 'client', status: 'active', project: 'Brake System Validation', lastLogin: '2026-01-28 09:15' }
+        ];
+
+        let filteredUsers = [...users];
+
+        // Calculate counts
+        const totalUsers = users.length;
+        const adminCount = users.filter(u => u.role === 'admin').length;
+        const supervisorCount = users.filter(u => u.role === 'supervisor').length;
+        const employeeCount = users.filter(u => u.role === 'employee').length;
+        const clientCount = users.filter(u => u.role === 'client').length;
+
+        // Animate counter
+        function animateCounter(element, target, duration = 800) {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // Populate KPIs with animation
+        window.addEventListener('load', function() {
+            animateCounter(document.getElementById('totalUsers'), totalUsers);
+            animateCounter(document.getElementById('adminCount'), adminCount);
+            animateCounter(document.getElementById('supervisorCount'), supervisorCount);
+            animateCounter(document.getElementById('employeeCount'), employeeCount);
+            animateCounter(document.getElementById('clientCount'), clientCount);
+        });
+
+        // Get role badge class
+        function getRoleBadgeClass(role) {
+            return role;
+        }
+
+        // Get role text
+        function getRoleText(role) {
+            const roleMap = {
+                'admin': 'Administrator',
+                'supervisor': 'Supervisor',
+                'employee': 'Employee',
+                'client': 'Client'
+            };
+            return roleMap[role] || role;
+        }
+
+        // Render user table
+        function renderUserTable() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = filteredUsers.map(user => `
+                <tr>
+                    <td style="font-weight: 500;">${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="role-badge ${getRoleBadgeClass(user.role)}">${getRoleText(user.role)}</span></td>
+                    <td><span class="status-badge ${user.status}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span></td>
+                    <td>${user.project || '-'}</td>
+                    <td>${user.lastLogin}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-small" onclick="editUser(${user.id})" style="margin-right: 8px;">Edit</button>
+                        <button class="btn btn-${user.status === 'active' ? 'danger' : 'secondary'} btn-small" onclick="toggleUserStatus(${user.id})">${user.status === 'active' ? 'Disable' : 'Enable'}</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Initial render
+        renderUserTable();
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            
+            filteredUsers = users.filter(user => {
+                const matchesSearch = user.name.toLowerCase().includes(searchTerm) || user.email.toLowerCase().includes(searchTerm);
+                const matchesRole = !roleFilter || user.role === roleFilter;
+                return matchesSearch && matchesRole;
+            });
+            
+            renderUserTable();
+        });
+
+        // Role filter
+        document.getElementById('roleFilter').addEventListener('change', function() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = this.value;
+            
+            filteredUsers = users.filter(user => {
+                const matchesSearch = user.name.toLowerCase().includes(searchTerm) || user.email.toLowerCase().includes(searchTerm);
+                const matchesRole = !roleFilter || user.role === roleFilter;
+                return matchesSearch && matchesRole;
+            });
+            
+            renderUserTable();
+        });
+
+        // Edit user (global function)
+        window.editUser = function(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                document.getElementById('fullName').value = user.name;
+                document.getElementById('email').value = user.email;
+                document.getElementById('userRole').value = user.role;
+                document.getElementById('userStatus').value = user.status;
+                document.getElementById('assignedProject').value = user.project || '';
+                
+                // Scroll to form
+                document.getElementById('userForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+
+        // Toggle user status (global function)
+        window.toggleUserStatus = function(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'active' ? 'disabled' : 'active';
+                renderUserTable();
+                showSuccess(`User ${user.status === 'active' ? 'enabled' : 'disabled'} successfully!`);
+            }
+        };
+
+        // Form submission
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                role: document.getElementById('userRole').value,
+                status: document.getElementById('userStatus').value,
+                project: document.getElementById('assignedProject').value
+            };
+            
+            // Simulate save
+            showSuccess('User saved successfully!');
+            this.reset();
+        });
+
+        // Cancel button
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('userForm').reset();
+        });
+
+        // Show success message
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMessage');
+            document.getElementById('successText').textContent = message;
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

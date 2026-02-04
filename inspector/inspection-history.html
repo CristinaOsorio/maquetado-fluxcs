@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspection History - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-input {
+            min-width: 250px;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+            min-width: 150px;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .data-table tbody tr.selected {
+            background-color: #e0f2fe;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.pass {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.fail {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.critical {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.major {
+            background-color: #fed7aa;
+            color: #9a3412;
+        }
+
+        .status-badge.minor {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-small {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .details-panel.show {
+            display: block;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .details-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .details-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .details-value {
+            font-size: 15px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .checklist-results {
+            margin-bottom: 24px;
+        }
+
+        .checklist-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .checklist-result-name {
+            font-size: 14px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .defects-list {
+            margin-bottom: 24px;
+        }
+
+        .defect-item {
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #ef4444;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .defect-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .defect-type {
+            font-size: 14px;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .defect-desc {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .notes-box {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .notes-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .notes-content {
+            font-size: 14px;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        /* Defect Summary Cards */
+        .defect-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .defect-summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .defect-summary-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .defect-summary-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Evidence Gallery */
+        .evidence-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .evidence-item {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .evidence-item:hover {
+            border-color: #1e293b;
+            transform: scale(1.05);
+        }
+
+        .evidence-placeholder {
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            padding: 12px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: #e2e8f0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .defect-summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .evidence-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-input,
+            .form-select {
+                min-width: 100%;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .defect-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .evidence-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Sarah Chen</div>
+                <div class="user-role">Inspector</div>
+            </div>
+            <div class="user-avatar">SC</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="./inspector-workspace.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="./detected-defects.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                Inspections
+            </a>
+            <a href="inspection-registration.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <path d="M9 14l2 2 4-4"/>
+                </svg>
+                Inspection Registration
+            </a>
+            <a href="./inspection-history.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                Defects
+            </a>
+            <a href="./reports.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Inspection History</h1>
+            <p class="page-subtitle">Review your completed inspections and results</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- CARD 1: Personal Inspection KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                            <rect x="9" y="3" width="6" height="4" rx="1"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="totalInspections">0</div>
+                    <div class="kpi-label">Total Inspections</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="approvedUnits">0</div>
+                    <div class="kpi-label">Approved Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="rejectedUnits">0</div>
+                    <div class="kpi-label">Rejected Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="avgTime">0</div>
+                    <div class="kpi-label">Avg Completion Time</div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Inspection History Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection History</h2>
+                    <div class="filter-bar">
+                        <input type="text" class="form-input" id="searchInput" placeholder="Search by Unit ID or Project...">
+                        <input type="date" class="form-select" id="dateFilter">
+                        <select class="form-select" id="resultFilter">
+                            <option value="">All Results</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Unit ID</th>
+                                <th>Inspection Type</th>
+                                <th>Result</th>
+                                <th>Duration</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CARD 3: Inspection Details Panel -->
+            <div class="card details-panel" id="detailsPanel">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Details</h2>
+                    <button class="btn btn-secondary btn-small" onclick="closeDetails()">Close</button>
+                </div>
+                <div class="card-body">
+                    <div class="details-grid">
+                        <div class="details-item">
+                            <span class="details-label">Project</span>
+                            <span class="details-value" id="detailProject">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Unit ID</span>
+                            <span class="details-value" id="detailUnitId">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Inspection Type</span>
+                            <span class="details-value" id="detailType">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Inspector</span>
+                            <span class="details-value" id="detailInspector">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Date & Time</span>
+                            <span class="details-value" id="detailTimestamp">-</span>
+                        </div>
+                        <div class="details-item">
+                            <span class="details-label">Final Status</span>
+                            <span class="details-value" id="detailStatus">-</span>
+                        </div>
+                    </div>
+
+                    <div class="checklist-results">
+                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Checklist Results</h3>
+                        <div id="checklistResults">
+                            <!-- Checklist items populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="defects-list" id="defectsList" style="display: none;">
+                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Defects Found</h3>
+                        <div id="defectsContainer">
+                            <!-- Defects populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="notes-box">
+                        <span class="notes-label">Inspector Notes</span>
+                        <div class="notes-content" id="detailNotes">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: Defect Summary -->
+            <div class="defect-summary-grid">
+                <div class="defect-summary-card">
+                    <div class="defect-summary-value" id="totalDefects">0</div>
+                    <div class="defect-summary-label">Total Defects</div>
+                </div>
+                <div class="defect-summary-card">
+                    <div class="defect-summary-value" id="criticalDefects">0</div>
+                    <div class="defect-summary-label">Critical</div>
+                </div>
+                <div class="defect-summary-card">
+                    <div class="defect-summary-value" id="majorDefects">0</div>
+                    <div class="defect-summary-label">Major</div>
+                </div>
+                <div class="defect-summary-card">
+                    <div class="defect-summary-value" id="minorDefects">0</div>
+                    <div class="defect-summary-label">Minor</div>
+                </div>
+            </div>
+
+            <!-- CARD 5: Evidence Gallery -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Evidence</h2>
+                </div>
+                <div class="card-body">
+                    <div class="evidence-gallery">
+                        <div class="evidence-item" onclick="openImageModal('Exterior View')">
+                            <div class="evidence-placeholder">Exterior View<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Interior Components')">
+                            <div class="evidence-placeholder">Interior Components<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Engine Bay')">
+                            <div class="evidence-placeholder">Engine Bay<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Defect Close-up')">
+                            <div class="evidence-placeholder">Defect Close-up<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Serial Number')">
+                            <div class="evidence-placeholder">Serial Number<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Quality Labels')">
+                            <div class="evidence-placeholder">Quality Labels<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Measurements')">
+                            <div class="evidence-placeholder">Measurements<br>📷</div>
+                        </div>
+                        <div class="evidence-item" onclick="openImageModal('Final Assembly')">
+                            <div class="evidence-placeholder">Final Assembly<br>📷</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeImageModal()">✕</button>
+            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;" id="modalTitle">Image Preview</h3>
+            <div style="text-align: center; padding: 40px; background-color: #f1f5f9; border-radius: 8px;">
+                <p style="color: #64748b; font-size: 14px;">This is a demo placeholder for inspection evidence photos.</p>
+                <p style="color: #64748b; font-size: 14px; margin-top: 8px;">In production, actual photos would be displayed here.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock inspection history data
+        const inspectionHistory = [
+            {
+                id: 1,
+                date: '2026-02-03',
+                timestamp: 'Feb 03, 2026 at 10:45 AM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01058',
+                type: 'Full Inspection',
+                result: 'approved',
+                duration: '28 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Exterior Condition', status: 'pass' },
+                    { name: 'Interior Components', status: 'pass' },
+                    { name: 'Electronic Systems', status: 'pass' },
+                    { name: 'Mechanical Integrity', status: 'pass' },
+                    { name: 'Safety Compliance', status: 'pass' }
+                ],
+                defects: [],
+                notes: 'Unit meets all quality standards. No defects found. Approved for next stage.'
+            },
+            {
+                id: 2,
+                date: '2026-02-03',
+                timestamp: 'Feb 03, 2026 at 09:15 AM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01057',
+                type: 'Visual Inspection',
+                result: 'approved',
+                duration: '15 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Exterior Condition', status: 'pass' },
+                    { name: 'Interior Components', status: 'pass' },
+                    { name: 'Electronic Systems', status: 'pass' }
+                ],
+                defects: [],
+                notes: 'Visual inspection completed. All components visually acceptable.'
+            },
+            {
+                id: 3,
+                date: '2026-02-02',
+                timestamp: 'Feb 02, 2026 at 02:30 PM',
+                project: 'Transmission Assembly',
+                unitId: 'SN-2026-02034',
+                type: 'Full Inspection',
+                result: 'rejected',
+                duration: '35 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Exterior Condition', status: 'pass' },
+                    { name: 'Interior Components', status: 'fail' },
+                    { name: 'Electronic Systems', status: 'pass' },
+                    { name: 'Mechanical Integrity', status: 'fail' },
+                    { name: 'Safety Compliance', status: 'pass' }
+                ],
+                defects: [
+                    { type: 'Gear Alignment Issue', severity: 'critical', description: 'Gear teeth misalignment detected in primary shaft. Requires immediate correction.' },
+                    { type: 'Oil Seal Leak', severity: 'major', description: 'Minor oil seepage from rear seal. Needs seal replacement.' }
+                ],
+                notes: 'Unit rejected due to critical gear alignment issue and oil seal defect. Returned for rework.'
+            },
+            {
+                id: 4,
+                date: '2026-02-02',
+                timestamp: 'Feb 02, 2026 at 11:00 AM',
+                project: 'Brake System Validation',
+                unitId: 'SN-2026-03027',
+                type: 'Functional Test',
+                result: 'approved',
+                duration: '42 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Hydraulic Pressure', status: 'pass' },
+                    { name: 'Brake Pad Thickness', status: 'pass' },
+                    { name: 'ABS Function', status: 'pass' },
+                    { name: 'Emergency Brake', status: 'pass' }
+                ],
+                defects: [],
+                notes: 'All functional tests passed. Brake system performing within specifications.'
+            },
+            {
+                id: 5,
+                date: '2026-02-01',
+                timestamp: 'Feb 01, 2026 at 03:45 PM',
+                project: 'Engine Block Quality Check',
+                unitId: 'SN-2026-01056',
+                type: 'Full Inspection',
+                result: 'approved',
+                duration: '30 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Exterior Condition', status: 'pass' },
+                    { name: 'Interior Components', status: 'pass' },
+                    { name: 'Electronic Systems', status: 'pass' },
+                    { name: 'Mechanical Integrity', status: 'pass' },
+                    { name: 'Safety Compliance', status: 'pass' }
+                ],
+                defects: [],
+                notes: 'Excellent quality. All systems functioning properly.'
+            },
+            {
+                id: 6,
+                date: '2026-02-01',
+                timestamp: 'Feb 01, 2026 at 01:20 PM',
+                project: 'Suspension Components',
+                unitId: 'SN-2026-04015',
+                type: 'Visual Inspection',
+                result: 'rejected',
+                duration: '18 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Component Alignment', status: 'fail' },
+                    { name: 'Welding Quality', status: 'pass' },
+                    { name: 'Surface Finish', status: 'fail' }
+                ],
+                defects: [
+                    { type: 'Surface Corrosion', severity: 'minor', description: 'Minor surface rust on mounting bracket. Requires cleaning and protective coating.' },
+                    { type: 'Alignment Deviation', severity: 'major', description: 'Mounting holes out of tolerance by 2mm. Requires rework.' }
+                ],
+                notes: 'Component rejected for rework. Surface treatment and alignment correction needed.'
+            },
+            {
+                id: 7,
+                date: '2026-01-31',
+                timestamp: 'Jan 31, 2026 at 04:15 PM',
+                project: 'Transmission Assembly',
+                unitId: 'SN-2026-02033',
+                type: 'Full Inspection',
+                result: 'approved',
+                duration: '33 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Exterior Condition', status: 'pass' },
+                    { name: 'Interior Components', status: 'pass' },
+                    { name: 'Electronic Systems', status: 'pass' },
+                    { name: 'Mechanical Integrity', status: 'pass' },
+                    { name: 'Safety Compliance', status: 'pass' }
+                ],
+                defects: [],
+                notes: 'Unit approved. All quality checks passed successfully.'
+            },
+            {
+                id: 8,
+                date: '2026-01-31',
+                timestamp: 'Jan 31, 2026 at 10:30 AM',
+                project: 'Brake System Validation',
+                unitId: 'SN-2026-03026',
+                type: 'Functional Test',
+                result: 'rejected',
+                duration: '45 min',
+                inspector: 'Sarah Chen',
+                checklist: [
+                    { name: 'Hydraulic Pressure', status: 'pass' },
+                    { name: 'Brake Pad Thickness', status: 'fail' },
+                    { name: 'ABS Function', status: 'pass' },
+                    { name: 'Emergency Brake', status: 'pass' }
+                ],
+                defects: [
+                    { type: 'Brake Pad Wear', severity: 'critical', description: 'Left front brake pad below minimum thickness specification. Immediate replacement required.' }
+                ],
+                notes: 'Critical brake pad defect found. Unit rejected for safety reasons. Pad replacement mandatory.'
+            }
+        ];
+
+        let selectedInspection = null;
+        let filteredHistory = [...inspectionHistory];
+
+        // Calculate KPIs
+        const totalInspections = inspectionHistory.length;
+        const approvedUnits = inspectionHistory.filter(i => i.result === 'approved').length;
+        const rejectedUnits = inspectionHistory.filter(i => i.result === 'rejected').length;
+        const avgDuration = Math.round(inspectionHistory.reduce((sum, i) => sum + parseInt(i.duration), 0) / totalInspections);
+
+        // Calculate defect summary
+        let totalDefects = 0;
+        let criticalDefects = 0;
+        let majorDefects = 0;
+        let minorDefects = 0;
+
+        inspectionHistory.forEach(inspection => {
+            inspection.defects.forEach(defect => {
+                totalDefects++;
+                if (defect.severity === 'critical') criticalDefects++;
+                else if (defect.severity === 'major') majorDefects++;
+                else if (defect.severity === 'minor') minorDefects++;
+            });
+        });
+
+        // Animate counter
+        function animateCounter(element, target, duration = 800, suffix = '') {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + suffix;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current) + suffix;
+                }
+            }, 16);
+        }
+
+        // Populate KPIs
+        window.addEventListener('load', function() {
+            animateCounter(document.getElementById('totalInspections'), totalInspections);
+            animateCounter(document.getElementById('approvedUnits'), approvedUnits);
+            animateCounter(document.getElementById('rejectedUnits'), rejectedUnits);
+            document.getElementById('avgTime').textContent = avgDuration + ' min';
+
+            animateCounter(document.getElementById('totalDefects'), totalDefects);
+            animateCounter(document.getElementById('criticalDefects'), criticalDefects);
+            animateCounter(document.getElementById('majorDefects'), majorDefects);
+            animateCounter(document.getElementById('minorDefects'), minorDefects);
+        });
+
+        // Render history table
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = filteredHistory.map(inspection => `
+                <tr onclick="viewDetails(${inspection.id})" class="${selectedInspection?.id === inspection.id ? 'selected' : ''}">
+                    <td>${inspection.date}</td>
+                    <td style="font-weight: 500;">${inspection.project}</td>
+                    <td>${inspection.unitId}</td>
+                    <td>${inspection.type}</td>
+                    <td><span class="status-badge ${inspection.result}">${inspection.result.charAt(0).toUpperCase() + inspection.result.slice(1)}</span></td>
+                    <td>${inspection.duration}</td>
+                    <td>
+                        <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); viewDetails(${inspection.id})">View Details</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // View inspection details
+        window.viewDetails = function(inspectionId) {
+            selectedInspection = inspectionHistory.find(i => i.id === inspectionId);
+            if (!selectedInspection) return;
+
+            // Populate details
+            document.getElementById('detailProject').textContent = selectedInspection.project;
+            document.getElementById('detailUnitId').textContent = selectedInspection.unitId;
+            document.getElementById('detailType').textContent = selectedInspection.type;
+            document.getElementById('detailInspector').textContent = selectedInspection.inspector;
+            document.getElementById('detailTimestamp').textContent = selectedInspection.timestamp;
+            document.getElementById('detailStatus').innerHTML = `<span class="status-badge ${selectedInspection.result}">${selectedInspection.result.charAt(0).toUpperCase() + selectedInspection.result.slice(1)}</span>`;
+            document.getElementById('detailNotes').textContent = selectedInspection.notes;
+
+            // Render checklist
+            const checklistContainer = document.getElementById('checklistResults');
+            checklistContainer.innerHTML = selectedInspection.checklist.map(item => `
+                <div class="checklist-result-item">
+                    <span class="checklist-result-name">${item.name}</span>
+                    <span class="status-badge ${item.status}">${item.status.charAt(0).toUpperCase() + item.status.slice(1)}</span>
+                </div>
+            `).join('');
+
+            // Render defects if any
+            const defectsList = document.getElementById('defectsList');
+            const defectsContainer = document.getElementById('defectsContainer');
+            
+            if (selectedInspection.defects.length > 0) {
+                defectsList.style.display = 'block';
+                defectsContainer.innerHTML = selectedInspection.defects.map(defect => `
+                    <div class="defect-item">
+                        <div class="defect-header">
+                            <span class="defect-type">${defect.type}</span>
+                            <span class="status-badge ${defect.severity}">${defect.severity.charAt(0).toUpperCase() + defect.severity.slice(1)}</span>
+                        </div>
+                        <div class="defect-desc">${defect.description}</div>
+                    </div>
+                `).join('');
+            } else {
+                defectsList.style.display = 'none';
+            }
+
+            // Show panel and scroll
+            document.getElementById('detailsPanel').classList.add('show');
+            document.getElementById('detailsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // Update table selection
+            renderHistoryTable();
+        };
+
+        // Close details panel
+        window.closeDetails = function() {
+            document.getElementById('detailsPanel').classList.remove('show');
+            selectedInspection = null;
+            renderHistoryTable();
+        };
+
+        // Filter functions
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            filterHistory();
+        });
+
+        document.getElementById('dateFilter').addEventListener('change', function() {
+            filterHistory();
+        });
+
+        document.getElementById('resultFilter').addEventListener('change', function() {
+            filterHistory();
+        });
+
+        function filterHistory() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            const resultFilter = document.getElementById('resultFilter').value;
+
+            filteredHistory = inspectionHistory.filter(inspection => {
+                const matchesSearch = !searchTerm || 
+                    inspection.unitId.toLowerCase().includes(searchTerm) ||
+                    inspection.project.toLowerCase().includes(searchTerm);
+                
+                const matchesDate = !dateFilter || inspection.date === dateFilter;
+                const matchesResult = !resultFilter || inspection.result === resultFilter;
+
+                return matchesSearch && matchesDate && matchesResult;
+            });
+
+            renderHistoryTable();
+        }
+
+        // Image modal functions
+        window.openImageModal = function(title) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('imageModal').classList.add('show');
+        };
+
+        window.closeImageModal = function() {
+            document.getElementById('imageModal').classList.remove('show');
+        };
+
+        // Close modal on outside click
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+
+        // Initial render
+        renderHistoryTable();
+    </script>
+</body>
+</html>

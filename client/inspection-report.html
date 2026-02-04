@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspection Report - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* Detail Grid */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 16px 24px;
+            margin-bottom: 24px;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        /* Employee Tags */
+        .employee-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .employee-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.completed {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-top: 24px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .progress-percentage {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #1e293b;
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Two Column Grid */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .two-col-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">Robert Thompson</div>
+                <div class="user-role">Client - Ford Motor Company</div>
+            </div>
+            <div class="user-avatar">RT</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <nav class="nav-menu">
+            <a href="client-dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="client-projects.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                Projects
+            </a>
+            <a href="inspection-report.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Reports
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                Profile
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Inspection Report</h1>
+            <p class="page-subtitle">Detailed quality results for selected project</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- CARD 1: Project Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Project Summary</h2>
+                </div>
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <div class="detail-label">Project Name:</div>
+                        <div class="detail-value" style="font-weight: 500;">Engine Block Quality Check</div>
+
+                        <div class="detail-label">Client:</div>
+                        <div class="detail-value">Ford Motor Company</div>
+
+                        <div class="detail-label">Start Date:</div>
+                        <div class="detail-value">January 15, 2026</div>
+
+                        <div class="detail-label">End Date:</div>
+                        <div class="detail-value">February 28, 2026</div>
+
+                        <div class="detail-label">Status:</div>
+                        <div class="detail-value">
+                            <span class="status-badge active">Active</span>
+                        </div>
+
+                        <div class="detail-label">Assigned Employees:</div>
+                        <div class="detail-value">
+                            <div class="employee-tags">
+                                <span class="employee-tag">Sarah Chen</span>
+                                <span class="employee-tag">Michael Rodriguez</span>
+                                <span class="employee-tag">David Kim</span>
+                                <span class="employee-tag">Amanda Patel</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-label">Overall Completion</span>
+                            <span class="progress-percentage" id="progressPercentage">65%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="progressBarFill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Inspection Metrics -->
+            <div class="kpi-grid" style="margin-bottom: 24px;">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                            <rect x="9" y="3" width="6" height="4" rx="1"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value">327</div>
+                    <div class="kpi-label">Total Units Inspected</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value">310</div>
+                    <div class="kpi-label">Approved Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value">17</div>
+                    <div class="kpi-label">Rejected Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value">95%</div>
+                    <div class="kpi-label">Approval Rate</div>
+                </div>
+            </div>
+
+            <!-- CARD 3: Inspection Records Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Records</h2>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Inspector</th>
+                                <th>Total Pieces</th>
+                                <th>Approved</th>
+                                <th>Rejected</th>
+                                <th>Hours</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Jan 28, 2026</td>
+                                <td>Sarah Chen</td>
+                                <td>45</td>
+                                <td>43</td>
+                                <td>2</td>
+                                <td>7.5</td>
+                                <td>Minor surface defects detected</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 27, 2026</td>
+                                <td>Michael Rodriguez</td>
+                                <td>38</td>
+                                <td>37</td>
+                                <td>1</td>
+                                <td>6.2</td>
+                                <td>All within tolerance</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 26, 2026</td>
+                                <td>David Kim</td>
+                                <td>42</td>
+                                <td>39</td>
+                                <td>3</td>
+                                <td>7.0</td>
+                                <td>Dimensional issues on 3 units</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 25, 2026</td>
+                                <td>Amanda Patel</td>
+                                <td>36</td>
+                                <td>36</td>
+                                <td>0</td>
+                                <td>6.0</td>
+                                <td>Perfect batch - no defects</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 24, 2026</td>
+                                <td>Sarah Chen</td>
+                                <td>41</td>
+                                <td>40</td>
+                                <td>1</td>
+                                <td>6.8</td>
+                                <td>Coating thickness below spec</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 23, 2026</td>
+                                <td>Michael Rodriguez</td>
+                                <td>47</td>
+                                <td>44</td>
+                                <td>3</td>
+                                <td>7.8</td>
+                                <td>Multiple surface scratches</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 22, 2026</td>
+                                <td>David Kim</td>
+                                <td>39</td>
+                                <td>37</td>
+                                <td>2</td>
+                                <td>6.5</td>
+                                <td>Material porosity detected</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 21, 2026</td>
+                                <td>Amanda Patel</td>
+                                <td>39</td>
+                                <td>34</td>
+                                <td>5</td>
+                                <td>7.2</td>
+                                <td>High rejection rate - investigated</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="two-col-grid">
+                <!-- CARD 4: Defect Summary -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Defect Summary</h2>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Defect Type</th>
+                                    <th>Quantity</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Surface Defects</td>
+                                    <td>6</td>
+                                    <td>35.3%</td>
+                                </tr>
+                                <tr>
+                                    <td>Dimensional Deviation</td>
+                                    <td>5</td>
+                                    <td>29.4%</td>
+                                </tr>
+                                <tr>
+                                    <td>Material Flaws</td>
+                                    <td>3</td>
+                                    <td>17.6%</td>
+                                </tr>
+                                <tr>
+                                    <td>Coating Issues</td>
+                                    <td>2</td>
+                                    <td>11.8%</td>
+                                </tr>
+                                <tr>
+                                    <td>Other</td>
+                                    <td>1</td>
+                                    <td>5.9%</td>
+                                </tr>
+                                <tr style="font-weight: 600; background-color: #f8fafc;">
+                                    <td>Total</td>
+                                    <td>17</td>
+                                    <td>100%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Inspector Performance Summary -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Inspector Performance</h2>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Inspector</th>
+                                    <th>Units</th>
+                                    <th>Approved</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Sarah Chen</td>
+                                    <td>95</td>
+                                    <td>91 (96%)</td>
+                                </tr>
+                                <tr>
+                                    <td>Michael Rodriguez</td>
+                                    <td>88</td>
+                                    <td>84 (95%)</td>
+                                </tr>
+                                <tr>
+                                    <td>David Kim</td>
+                                    <td>82</td>
+                                    <td>77 (94%)</td>
+                                </tr>
+                                <tr>
+                                    <td>Amanda Patel</td>
+                                    <td>62</td>
+                                    <td>58 (94%)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5: Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary btn-icon" id="downloadPdfBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download PDF
+                </button>
+                <button type="button" class="btn btn-secondary btn-icon" id="exportExcelBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Export Excel
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='client-dashboard.html'">
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Download PDF handler
+        document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+            alert('PDF Report Download\n\nGenerating comprehensive inspection report...\n\n(This is a demo - in production, this would generate and download a detailed PDF report)');
+        });
+
+        // Export Excel handler
+        document.getElementById('exportExcelBtn').addEventListener('click', function() {
+            alert('Excel Export\n\nExporting inspection data to Excel format...\n\n(This is a demo - in production, this would generate and download an Excel file with all inspection records)');
+        });
+
+        // Calculate and display metrics on page load
+        window.addEventListener('load', function() {
+            // Calculate approval rate
+            const totalInspected = 327;
+            const approved = 310;
+            const rejected = 17;
+            const approvalRate = Math.round((approved / totalInspected) * 100);
+            
+            console.log('Inspection Metrics:', {
+                totalInspected,
+                approved,
+                rejected,
+                approvalRate: approvalRate + '%'
+            });
+        });
+    </script>
+</body>
+</html>

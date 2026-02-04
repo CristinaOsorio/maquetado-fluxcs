@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Automotive Quality Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1e293b;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background-color: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-left-color: #1e293b;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .card-body {
+            padding: 32px 24px;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-bar-mini {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-mini-fill {
+            height: 100%;
+            background-color: #1e293b;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Form Elements */
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #0f172a;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background-color: #f8fafc;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .data-table tbody tr.selected {
+            background-color: #f1f5f9;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.mixed {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0f172a;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-small {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+
+        /* Detail Grid */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 16px 24px;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none;
+        }
+
+        /* Export Actions */
+        .export-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .card-body {
+                padding: 24px;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+
+            .export-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">Automotive Quality Management System</div>
+        <div class="header-user">
+            <div class="user-info">
+                <div class="user-name">John Martinez</div>
+                <div class="user-role">Supervisor</div>
+            </div>
+            <div class="user-avatar">JM</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+       
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="create-project.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Create Project
+            </a>
+            <a href="assign-employees.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Assign Employees
+            </a>
+            <a href="define-units.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                Define Units
+            </a>
+            <a href="project-tracking.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                Project Tracking
+            </a>
+            <a href="inspection-registration.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <path d="M9 14l2 2 4-4"/>
+                </svg>
+                Inspection Registration
+            </a>
+            <a href="defect-management.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                Defect Management
+            </a>
+            <a href="reports.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Reports</h1>
+            <p class="page-subtitle">Operational inspection reports and performance insights</p>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- CARD 1: Reports KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                            <rect x="9" y="3" width="6" height="4" rx="1"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="totalInspections">0</div>
+                    <div class="kpi-label">Total Inspections</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="approvedUnits">0</div>
+                    <div class="kpi-label">Approved Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="rejectedUnits">0</div>
+                    <div class="kpi-label">Rejected Units</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-value" id="approvalRate">0%</div>
+                    <div class="kpi-label">Approval Rate</div>
+                    <div class="progress-bar-mini">
+                        <div class="progress-bar-mini-fill" id="approvalProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Report Filters -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Filter Reports</h2>
+                </div>
+                <div class="card-body">
+                    <div class="filter-bar">
+                        <div>
+                            <input type="date" id="dateFrom" class="form-input" value="2026-01-20">
+                        </div>
+                        <div>
+                            <input type="date" id="dateTo" class="form-input" value="2026-01-30">
+                        </div>
+                        <div>
+                            <select id="projectFilter" class="form-select">
+                                <option value="">All Projects</option>
+                                <option value="Engine Block">Engine Block Quality Check</option>
+                                <option value="Transmission">Transmission Assembly</option>
+                                <option value="Brake System">Brake System Validation</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="inspectorFilter" class="form-select">
+                                <option value="">All Inspectors</option>
+                                <option value="Sarah Chen">Sarah Chen</option>
+                                <option value="Michael Rodriguez">Michael Rodriguez</option>
+                                <option value="David Kim">David Kim</option>
+                                <option value="Amanda Patel">Amanda Patel</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="applyFiltersBtn">Apply Filters</button>
+                        <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: Reports Summary Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Inspection Reports</h2>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Project</th>
+                                <th>Inspector</th>
+                                <th>Total Units</th>
+                                <th>Approved</th>
+                                <th>Rejected</th>
+                                <th>Approval %</th>
+                                <th>Hours</th>
+                                <th>View</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <!-- Rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CARD 4: Selected Report Overview (hidden by default) -->
+            <div class="card hidden" id="reportOverviewCard">
+                <div class="card-header">
+                    <h2 class="card-title">Report Details</h2>
+                </div>
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <div class="detail-label">Project Name:</div>
+                        <div class="detail-value" id="detailProject">-</div>
+
+                        <div class="detail-label">Inspection Date:</div>
+                        <div class="detail-value" id="detailDate">-</div>
+
+                        <div class="detail-label">Inspector:</div>
+                        <div class="detail-value" id="detailInspector">-</div>
+
+                        <div class="detail-label">Total Units:</div>
+                        <div class="detail-value" id="detailTotal">-</div>
+
+                        <div class="detail-label">Approved:</div>
+                        <div class="detail-value" id="detailApproved">-</div>
+
+                        <div class="detail-label">Rejected:</div>
+                        <div class="detail-value" id="detailRejected">-</div>
+
+                        <div class="detail-label">Approval Rate:</div>
+                        <div class="detail-value" id="detailApprovalRate">-</div>
+
+                        <div class="detail-label">Notes:</div>
+                        <div class="detail-value" id="detailNotes">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5: Defect Breakdown (hidden by default) -->
+            <div class="card hidden" id="defectBreakdownCard">
+                <div class="card-header">
+                    <h2 class="card-title">Defect Breakdown</h2>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Defect Type</th>
+                                <th>Quantity</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="defectTableBody">
+                            <!-- Rows populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CARD 6: Export Actions -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="export-actions">
+                        <button type="button" class="btn btn-primary" id="downloadPdfBtn">Download PDF</button>
+                        <button type="button" class="btn btn-secondary" id="exportExcelBtn">Export Excel</button>
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='supervisor-dashboard.html'">Back to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mock reports data
+        const reports = [
+            { id: 1, date: '2026-01-28', project: 'Engine Block', inspector: 'Sarah Chen', total: 45, approved: 43, rejected: 2, hours: 7.5, notes: 'Minor surface defects detected on 2 units' },
+            { id: 2, date: '2026-01-27', project: 'Engine Block', inspector: 'Michael Rodriguez', total: 38, approved: 37, rejected: 1, hours: 6.2, notes: 'All units within tolerance' },
+            { id: 3, date: '2026-01-26', project: 'Transmission', inspector: 'David Kim', total: 42, approved: 39, rejected: 3, hours: 7.0, notes: 'Dimensional issues on 3 units' },
+            { id: 4, date: '2026-01-25', project: 'Brake System', inspector: 'Amanda Patel', total: 36, approved: 36, rejected: 0, hours: 6.0, notes: 'Perfect batch - no defects found' },
+            { id: 5, date: '2026-01-24', project: 'Engine Block', inspector: 'Sarah Chen', total: 41, approved: 40, rejected: 1, hours: 6.8, notes: 'Coating thickness below spec on 1 unit' },
+            { id: 6, date: '2026-01-23', project: 'Transmission', inspector: 'Michael Rodriguez', total: 47, approved: 44, rejected: 3, hours: 7.8, notes: 'Multiple surface scratches detected' },
+            { id: 7, date: '2026-01-22', project: 'Engine Block', inspector: 'David Kim', total: 39, approved: 37, rejected: 2, hours: 6.5, notes: 'Material porosity detected on 2 units' },
+            { id: 8, date: '2026-01-21', project: 'Brake System', inspector: 'Amanda Patel', total: 39, approved: 34, rejected: 5, hours: 7.2, notes: 'High rejection rate - root cause investigated' }
+        ];
+
+        let filteredReports = [...reports];
+        let selectedReport = null;
+
+        // Calculate totals
+        const totalInspections = reports.reduce((sum, r) => sum + r.total, 0);
+        const totalApproved = reports.reduce((sum, r) => sum + r.approved, 0);
+        const totalRejected = reports.reduce((sum, r) => sum + r.rejected, 0);
+        const approvalRate = Math.round((totalApproved / totalInspections) * 100);
+
+        // Animate counter
+        function animateCounter(element, target, duration = 1000, suffix = '') {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + suffix;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current) + suffix;
+                }
+            }, 16);
+        }
+
+        // Populate KPIs
+        window.addEventListener('load', function() {
+            animateCounter(document.getElementById('totalInspections'), totalInspections);
+            animateCounter(document.getElementById('approvedUnits'), totalApproved);
+            animateCounter(document.getElementById('rejectedUnits'), totalRejected);
+            animateCounter(document.getElementById('approvalRate'), approvalRate, 1000, '%');
+            
+            document.getElementById('approvalProgress').style.width = approvalRate + '%';
+        });
+
+        // Render reports table
+        function renderReportsTable() {
+            const tbody = document.getElementById('reportsTableBody');
+            tbody.innerHTML = filteredReports.map(report => {
+                const approvalPct = Math.round((report.approved / report.total) * 100);
+                const statusClass = approvalPct >= 95 ? 'approved' : (approvalPct < 85 ? 'rejected' : 'mixed');
+                
+                return `
+                    <tr data-id="${report.id}">
+                        <td>${new Date(report.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                        <td style="font-weight: 500;">${report.project}</td>
+                        <td>${report.inspector}</td>
+                        <td>${report.total}</td>
+                        <td>${report.approved}</td>
+                        <td>${report.rejected}</td>
+                        <td><span class="status-badge ${statusClass}">${approvalPct}%</span></td>
+                        <td>${report.hours}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-small view-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Add click handlers
+            document.querySelectorAll('#reportsTableBody tr').forEach(row => {
+                row.addEventListener('click', function() {
+                    const reportId = parseInt(this.dataset.id);
+                    showReportDetails(reportId);
+                    
+                    document.querySelectorAll('#reportsTableBody tr').forEach(r => r.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        // Show report details
+        function showReportDetails(reportId) {
+            selectedReport = reports.find(r => r.id === reportId);
+            if (!selectedReport) return;
+
+            const approvalPct = Math.round((selectedReport.approved / selectedReport.total) * 100);
+
+            document.getElementById('detailProject').textContent = selectedReport.project;
+            document.getElementById('detailDate').textContent = new Date(selectedReport.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+            document.getElementById('detailInspector').textContent = selectedReport.inspector;
+            document.getElementById('detailTotal').textContent = selectedReport.total;
+            document.getElementById('detailApproved').textContent = selectedReport.approved;
+            document.getElementById('detailRejected').textContent = selectedReport.rejected;
+            document.getElementById('detailApprovalRate').innerHTML = `<span class="status-badge ${approvalPct >= 95 ? 'approved' : (approvalPct < 85 ? 'rejected' : 'mixed')}">${approvalPct}%</span>`;
+            document.getElementById('detailNotes').textContent = selectedReport.notes;
+
+            document.getElementById('reportOverviewCard').classList.remove('hidden');
+
+            // Show defect breakdown if there are rejections
+            if (selectedReport.rejected > 0) {
+                renderDefectBreakdown(selectedReport);
+                document.getElementById('defectBreakdownCard').classList.remove('hidden');
+            } else {
+                document.getElementById('defectBreakdownCard').classList.add('hidden');
+            }
+        }
+
+        // Render defect breakdown
+        function renderDefectBreakdown(report) {
+            const defects = [
+                { type: 'Surface Defects', quantity: Math.ceil(report.rejected * 0.4) },
+                { type: 'Dimensional Issues', quantity: Math.ceil(report.rejected * 0.3) },
+                { type: 'Material Flaws', quantity: Math.ceil(report.rejected * 0.2) },
+                { type: 'Other', quantity: Math.floor(report.rejected * 0.1) }
+            ].filter(d => d.quantity > 0);
+
+            const tbody = document.getElementById('defectTableBody');
+            tbody.innerHTML = defects.map(defect => {
+                const pct = Math.round((defect.quantity / report.rejected) * 100);
+                return `
+                    <tr>
+                        <td>${defect.type}</td>
+                        <td>${defect.quantity}</td>
+                        <td>${pct}%</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Apply filters
+        document.getElementById('applyFiltersBtn').addEventListener('click', function() {
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const project = document.getElementById('projectFilter').value;
+            const inspector = document.getElementById('inspectorFilter').value;
+
+            filteredReports = reports.filter(report => {
+                const matchesDate = (!dateFrom || report.date >= dateFrom) && (!dateTo || report.date <= dateTo);
+                const matchesProject = !project || report.project.includes(project);
+                const matchesInspector = !inspector || report.inspector === inspector;
+                return matchesDate && matchesProject && matchesInspector;
+            });
+
+            renderReportsTable();
+        });
+
+        // Clear filters
+        document.getElementById('clearFiltersBtn').addEventListener('click', function() {
+            document.getElementById('dateFrom').value = '2026-01-20';
+            document.getElementById('dateTo').value = '2026-01-30';
+            document.getElementById('projectFilter').value = '';
+            document.getElementById('inspectorFilter').value = '';
+            filteredReports = [...reports];
+            renderReportsTable();
+        });
+
+        // Export actions
+        document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+            alert('Downloading PDF Report...\n\n(This is a demo - in production, this would generate a comprehensive PDF with all inspection data)');
+        });
+
+        document.getElementById('exportExcelBtn').addEventListener('click', function() {
+            alert('Exporting to Excel...\n\n(This is a demo - in production, this would export all report data to an Excel spreadsheet)');
+        });
+
+        // Initial render
+        renderReportsTable();
+    </script>
+</body>
+</html>
